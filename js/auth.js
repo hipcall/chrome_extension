@@ -238,14 +238,43 @@ var HC_AUTH = (() => {
     const saved = await chrome.storage.session.get(null).catch(() => ({}));
     const keys = Object.keys(saved).filter((k) => k.startsWith('find:') || k.startsWith('li:'));
     if (keys.length) await chrome.storage.session.remove(keys).catch(() => {});
-    if (!auth || !auth.refreshToken) return;
-    // Best effort: the server may require client authentication for revocation.
-    const server = await serverFor();
-    fetch(`${server.apiBase}/oauth/revoke`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ token: auth.refreshToken, client_id: server.clientId || '' })
-    }).catch(() => {});
+    if (!auth) return;
+    // Revoke at the server the tokens came from: the region may have been
+    // changed since sign-in. Not awaited, so signing out never waits on the
+    // network; the outcome is logged in the service worker console.
+    const server = HC_CONFIG.SERVERS[auth.server];
+    const clientId = HC_CONFIG.OAUTH.clients[auth.server];
+    if (!server || !server.apiBase || !clientId) {
+      console.warn('[Hipcall] sign-out: tokens not revoked (no server or client id for "' + auth.server + '")');
+      return;
+    }
+    revoke(server.apiBase, clientId, auth.refreshToken, 'refresh_token');
+    revoke(server.apiBase, clientId, auth.accessToken, 'access_token');
+  }
+
+  /**
+   * RFC 7009 token revocation. The server answers 200 both when the token was
+   * revoked and when it was already invalid; anything else means the token may
+   * still be valid. Never logs the token itself.
+   */
+  async function revoke(apiBase, clientId, token, hint) {
+    if (!token) return;
+    try {
+      const res = await fetch(`${apiBase}/oauth/revoke`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ token, token_type_hint: hint, client_id: clientId })
+      });
+      if (res.ok) {
+        console.log(`[Hipcall] sign-out: ${hint} revoked (HTTP ${res.status})`);
+        return;
+      }
+      const body = await res.json().catch(() => ({}));
+      const why = body.error_description || body.error || '';
+      console.warn(`[Hipcall] sign-out: ${hint} NOT revoked (HTTP ${res.status}${why ? ': ' + why : ''})`);
+    } catch (e) {
+      console.warn(`[Hipcall] sign-out: ${hint} NOT revoked (network error: ${(e && e.message) || e})`);
+    }
   }
 
   /* ---------------- Tokens ---------------- */
