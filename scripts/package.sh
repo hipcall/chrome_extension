@@ -37,7 +37,7 @@ trap 'rm -rf "$TMP"' EXIT
 jq 'del(.key)' manifest.json > "$TMP/manifest.json"
 (cd "$TMP" && zip -qX "$OLDPWD/$OUT" manifest.json)
 
-# OAuth client ids: from the environment (GitHub variables HC_OAUTH_CLIENT_TR /
+# OAuth client ids: from the environment (GitHub secrets HC_OAUTH_CLIENT_TR /
 # HC_OAUTH_CLIENT_GLOBAL in the release workflow), else the local js/oauth_clients.js.
 mkdir -p "$TMP/js"
 if [ -n "${HC_OAUTH_CLIENT_TR:-}${HC_OAUTH_CLIENT_GLOBAL:-}" ]; then

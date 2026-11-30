@@ -3,7 +3,7 @@
  *
  * Development: copy this file to js/oauth_clients.js (git-ignored) and fill
  * in the ids. Releases: scripts/package.sh writes js/oauth_clients.js from the
- * HC_OAUTH_CLIENT_TR and HC_OAUTH_CLIENT_GLOBAL GitHub Actions variables.
+ * HC_OAUTH_CLIENT_TR and HC_OAUTH_CLIENT_GLOBAL GitHub Actions secrets.
  */
 // eslint-disable-next-line no-var
 var HC_OAUTH_CLIENTS = {

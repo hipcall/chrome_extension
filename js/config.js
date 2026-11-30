@@ -64,7 +64,7 @@ var HC_CONFIG = (() => {
    * extension.
    * The client ids are not kept in the repository: they come from
    * js/oauth_clients.js (git-ignored), which scripts/package.sh writes from
-   * the HC_OAUTH_CLIENT_TR / HC_OAUTH_CLIENT_GLOBAL GitHub variables. For
+   * the HC_OAUTH_CLIENT_TR / HC_OAUTH_CLIENT_GLOBAL GitHub secrets. For
    * development copy js/oauth_clients.example.js to js/oauth_clients.js.
    * No id for a server = sign-in not available there.
    */
