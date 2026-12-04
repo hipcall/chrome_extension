@@ -13,7 +13,7 @@
 var HC_I18N = (() => {
   'use strict';
 
-  const SUPPORTED = ['de', 'en', 'es', 'fr', 'it', 'nl', 'tr'];
+  const SUPPORTED = ['de', 'en', 'es', 'fr', 'it', 'ja', 'nl', 'tr'];
   const FALLBACK = 'en';
   let language = 'auto';
   let messages = null; // null → fall back to chrome.i18n
