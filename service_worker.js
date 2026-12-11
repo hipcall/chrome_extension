@@ -192,9 +192,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true;
   }
 
-  // Popup button "Open web phone": always the extension's own window.
+  // Popup button "Open web phone": same order as a call (see doDial).
   if (request.type === 'openWebphone') {
-    openPopupWindow()
+    openWebphone()
       .then(() => sendResponse({ ok: true }))
       .catch((err) => sendResponse({ ok: false, error: errText(err) }));
     return true;
@@ -280,6 +280,23 @@ async function openPopupWindow(url) {
   });
   await setPopupWindowId(win.id);
   return { tabId: win.tabs[0].id, created: true };
+}
+
+/**
+ * Brings an open Hipcall desktop (installed app window or browser tab) to the
+ * front, like a call does; only when none is open, the extension's own window
+ * is opened (or focused).
+ */
+async function openWebphone() {
+  const settings = await HC_CONFIG.getSettings();
+  const region = HC_CONFIG.region(settings.region);
+  const tab = await findWebphoneTab(region);
+  if (tab && tab.windowId !== (await getPopupWindowId())) {
+    await chrome.windows.update(tab.windowId, { focused: true });
+    await chrome.tabs.update(tab.id, { active: true });
+    return;
+  }
+  await openPopupWindow();
 }
 
 chrome.windows.onRemoved.addListener(async (windowId) => {
