@@ -6,15 +6,16 @@
  *   { mode: 'selected', include: ['/'], exclude: [] }      → only the listed pages
  *   { mode: 'all',      include: [...], exclude: ['/cart'] } → every page except the excluded ones
  *
- * Without a rule the default applies: home page only ('/'), or every page when
- * "Show icons on all sites" (sync key "iconsEverywhere") is on.
+ * Without a rule the default applies: no icons, or every page when
+ * "Show icons on all sites" (sync key "iconsEverywhere") is on. Icons are
+ * never shown on a page the user did not turn them on for.
  * A pattern like "/blog/*" matches /blog and every page below it.
  */
 // eslint-disable-next-line no-var
 var HC_SITE_RULES = (() => {
   'use strict';
 
-  const DEFAULT_RULE = Object.freeze({ mode: 'selected', include: ['/'], exclude: [] });
+  const DEFAULT_RULE = Object.freeze({ mode: 'selected', include: [], exclude: [] });
   const EVERYWHERE_RULE = Object.freeze({ mode: 'all', include: [], exclude: [] });
   const EVERYWHERE_KEY = 'iconsEverywhere';
 

@@ -148,7 +148,7 @@
     "description": ""
   },
   "iconsEverywhereHint": {
-    "message": "Si activé, les icônes apparaissent sur chaque page ; désactivez un site ci-dessous. Si désactivé, uniquement sur les pages d'accueil et les pages choisies.",
+    "message": "Si activé, les icônes apparaissent sur chaque page ; désactivez un site ci-dessous. Si désactivé, uniquement sur les pages où vous les activez.",
     "description": ""
   },
   "iconsOnSite": {

@@ -148,7 +148,7 @@
     "description": ""
   },
   "iconsEverywhereHint": {
-    "message": "Als dit aan staat, verschijnen pictogrammen op elke pagina; zet een site hieronder uit. Als dit uit staat, alleen op startpagina's en de pagina's die je kiest.",
+    "message": "Als dit aan staat, verschijnen pictogrammen op elke pagina; zet een site hieronder uit. Als dit uit staat, alleen op de pagina's waar je ze aanzet.",
     "description": ""
   },
   "iconsOnSite": {

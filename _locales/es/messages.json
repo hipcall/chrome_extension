@@ -148,7 +148,7 @@
     "description": ""
   },
   "iconsEverywhereHint": {
-    "message": "Si está activado, los iconos aparecen en todas las páginas; desactiva un sitio abajo. Si está desactivado, solo en las páginas de inicio y en las que elijas.",
+    "message": "Si está activado, los iconos aparecen en todas las páginas; desactiva un sitio abajo. Si está desactivado, solo en las páginas donde los actives.",
     "description": ""
   },
   "iconsOnSite": {

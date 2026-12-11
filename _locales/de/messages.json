@@ -148,7 +148,7 @@
     "description": ""
   },
   "iconsEverywhereHint": {
-    "message": "Wenn aktiviert, erscheinen Symbole auf jeder Seite; einzelne Websites können Sie unten ausschalten. Wenn deaktiviert, nur auf Startseiten und den von Ihnen gewählten Seiten.",
+    "message": "Wenn aktiviert, erscheinen Symbole auf jeder Seite; einzelne Websites können Sie unten ausschalten. Wenn deaktiviert, nur auf den Seiten, für die Sie sie einschalten.",
     "description": ""
   },
   "iconsOnSite": {

@@ -148,7 +148,7 @@
     "description": ""
   },
   "iconsEverywhereHint": {
-    "message": "Açıksa her sayfada görünür; istemediğiniz siteyi aşağıdan kapatabilirsiniz. Kapalıysa sadece ana sayfada ve seçtiğiniz sayfalarda.",
+    "message": "Açıksa her sayfada görünür; istemediğiniz siteyi aşağıdan kapatabilirsiniz. Kapalıysa sadece sizin açtığınız sayfalarda.",
     "description": ""
   },
   "iconsOnSite": {

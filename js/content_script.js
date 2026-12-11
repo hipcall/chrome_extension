@@ -5,8 +5,8 @@
  *    the system dialer (original behaviour of this extension).
  * 2) Call icons: phone numbers on the page (tel: links and plain text) get a
  *    small Hipcall icon; clicking it calls the number. Icons are only shown on
- *    the pages allowed in popup → Settings (default: home page only, or every
- *    page with "Show icons on all sites") and are added/removed live when the
+ *    the pages allowed in popup → Settings (default: none, or every page
+ *    with "Show icons on all sites") and are added/removed live when the
  *    setting changes.
  * 3) Content loaded later (SPA navigation, infinite scroll...) is picked up by
  *    a MutationObserver.

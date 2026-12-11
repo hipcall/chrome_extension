@@ -148,7 +148,7 @@
     "description": ""
   },
   "iconsEverywhereHint": {
-    "message": "When on, icons appear on every page; turn a site off below. When off, only on home pages and the pages you choose.",
+    "message": "When on, icons appear on every page; turn a site off below. When off, only on the pages you turn them on for.",
     "description": ""
   },
   "iconsOnSite": {

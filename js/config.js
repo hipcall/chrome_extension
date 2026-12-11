@@ -90,7 +90,7 @@ var HC_CONFIG = (() => {
   const DEFAULTS = {
     region: null,   // resolved on first run by defaultRegion()
     autoDial: true,  // press the call button after the number is entered
-    iconsEverywhere: false, // call icons on every page of every site (otherwise: home pages / chosen pages)
+    iconsEverywhere: false, // call icons on every page of every site (otherwise: only the pages turned on per site)
     language: 'auto' // 'auto' (browser language, English fallback) or a code from HC_I18N.SUPPORTED
   };
 
