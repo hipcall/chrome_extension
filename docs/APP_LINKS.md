@@ -77,6 +77,15 @@ The context menu (*right-click → Call with Hipcall*, `service_worker.js:103`) 
   - It makes sure the bridge is injected (`ensureBridge`, line 288). Tabs opened before the extension was installed or reloaded do not have it yet, so it is injected with `chrome.scripting`.
   - It sends `{type:'dialLink', path, call}` to the bridge.
 
+#### Installed but closed desktop app (PWA)
+
+When nothing is open, `launchInstalledApp()` in `service_worker.js` tries to start the installed desktop app before falling back to the extension's window. It does this for calls and for *Open web phone*.
+
+- **Installed?** Chrome does not tell extensions which apps are installed. The worker remembers an origin as installed (`appInstalled:<origin>` in `chrome.storage.local`) once a desktop tab shows up in a window of type `app`.
+- **Does the desktop support it?** The worker reads the desktop's live `manifest.json`, cached for 6 h, and looks for `protocol_handlers` with `web+hipcall`. Without it nothing changes, so the extension can ship before the desktop.
+- **Start:** a tab opens `web+hipcall:/dial?number=…` (or `web+hipcall:/calls`). Chrome hands it to the app, which opens on `/open?link=…`. That only puts the number on the dialpad. With auto-dial on, the call request then goes in through `sendLink`, as for an open desktop.
+- **Fallback:** if no desktop tab appears within 4 s, the helper tab is closed, the "installed" mark is dropped, and the extension's window opens as before.
+
 ### 3. Inside the web phone tab (`js/hipcall_bridge.js`)
 
 The manifest injects the bridge on the web phone patterns. `ensureBridge` injects it on demand otherwise.

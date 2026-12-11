@@ -17,6 +17,11 @@
  * on, the message asks the desktop to place the call. With no desktop open, the
  * window opens on `/dial?number=…`, which puts the number on the dialpad and
  * survives the sign-in redirect.
+ *
+ * Installed but closed desktop app (PWA): it is started with a
+ * `web+hipcall:` link instead of opening the extension's window, but only
+ * once the desktop's manifest declares that protocol handler (see
+ * launchInstalledApp). Until then nothing changes.
  */
 // OAuth client ids (generated at build time, git-ignored); without it sign-in is off.
 try {
@@ -242,6 +247,7 @@ async function findWebphoneTab(region) {
   const popupId = await getPopupWindowId();
   const byRecent = (a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0);
   const desktop = tabs.filter((tab) => tab.windowId !== popupId).sort(byRecent)[0];
+  if (desktop) rememberInstalledApp(desktop);
   return desktop || tabs.find((tab) => tab.windowId === popupId) || null;
 }
 
@@ -296,7 +302,121 @@ async function openWebphone() {
     await chrome.tabs.update(tab.id, { active: true });
     return;
   }
+  // Nothing open: start the installed desktop app if there is one.
+  if (!tab && (await launchInstalledApp(region, '/calls'))) return;
   await openPopupWindow();
+}
+
+/* ------------------------------------------------------------------ */
+/* Installed desktop app (PWA)                                         */
+/* ------------------------------------------------------------------ */
+
+// The desktop's manifest registers this protocol ("protocol_handlers"): a
+// `web+hipcall:/dial?number=…` link starts the installed app, which opens it
+// on /open?link=… (only puts the number on the dialpad, never calls).
+const APP_PROTOCOL = 'web+hipcall';
+const APP_LAUNCH_TIMEOUT_MS = 4000;
+const APP_MANIFEST_TTL_MS = 6 * 60 * 60 * 1000; // re-check the manifest every 6 h
+const APP_MANIFEST_RETRY_MS = 10 * 60 * 1000;   // after a failed check: 10 min
+
+const appInstalledKey = (origin) => 'appInstalled:' + origin;
+const appLinksKey = (origin) => 'appLinks:' + origin;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * The extension cannot ask Chrome whether the desktop is installed. It
+ * remembers it when the desktop shows up in an app window (type "app").
+ */
+async function rememberInstalledApp(tab) {
+  const url = tab && (tab.url || tab.pendingUrl);
+  if (!url || !HC_CONFIG.isWebphoneUrl(url)) return;
+  try {
+    const win = await chrome.windows.get(tab.windowId);
+    if (win.type !== 'app') return;
+    const origin = new URL(url).origin;
+    const key = appInstalledKey(origin);
+    if (!(await chrome.storage.local.get(key))[key]) {
+      await chrome.storage.local.set({ [key]: true });
+      log('Installed desktop app seen:', origin);
+    }
+  } catch (_) { /* window already gone */ }
+}
+
+// (Chrome's tabs.onUpdated takes no URL filter; rememberInstalledApp checks it.)
+chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
+  if (info.status === 'complete') rememberInstalledApp(tab);
+});
+
+/**
+ * Does the desktop at `origin` declare the web+hipcall protocol handler?
+ * Read from its live manifest, so this turns on by itself once the desktop
+ * with protocol_handlers is deployed.
+ */
+async function appHandlesLinks(origin) {
+  const key = appLinksKey(origin);
+  const cached = (await chrome.storage.local.get(key))[key];
+  if (cached && Date.now() - cached.at < (cached.ok != null ? APP_MANIFEST_TTL_MS : APP_MANIFEST_RETRY_MS)) {
+    return !!cached.ok;
+  }
+  let ok = null; // null: could not check
+  try {
+    const opts = { credentials: 'omit', cache: 'no-cache' };
+    const html = await (await fetch(origin + '/', opts)).text();
+    const link = html.match(/<link[^>]+rel=["']?manifest["']?[^>]*>/i);
+    const href = link && link[0].match(/href=["']?([^"' >]+)/i);
+    const url = new URL(href ? href[1] : '/manifest.json', origin + '/');
+    if (url.origin === origin) {
+      const manifest = await (await fetch(url, opts)).json();
+      ok = (manifest.protocol_handlers || []).some((h) => h && h.protocol === APP_PROTOCOL);
+    }
+  } catch (err) {
+    log('Desktop manifest could not be read:', errText(err));
+  }
+  await chrome.storage.local.set({ [key]: { ok, at: Date.now() } });
+  return !!ok;
+}
+
+/**
+ * Starts the installed (closed) desktop app on `path` and returns its tab, or
+ * null when it is not installed, does not handle the protocol yet, or did not
+ * come up in time — then the caller opens the extension's window as before.
+ */
+async function launchInstalledApp(region, path) {
+  const origin = new URL(region.webphoneUrl).origin;
+  const installed = (await chrome.storage.local.get(appInstalledKey(origin)))[appInstalledKey(origin)];
+  if (!installed || !(await appHandlesLinks(origin))) return null;
+
+  log('Starting the installed desktop app:', path);
+  let launcher;
+  try {
+    launcher = await chrome.tabs.create({ url: `${APP_PROTOCOL}:${path}`, active: true });
+  } catch (err) {
+    log('Could not start the desktop app:', errText(err));
+    return null;
+  }
+
+  let app = null;
+  for (const until = Date.now() + APP_LAUNCH_TIMEOUT_MS; !app && Date.now() < until;) {
+    await sleep(300);
+    app = await findWebphoneTab(region);
+  }
+
+  // The tab used to start the app is not needed (unless Chrome opened the
+  // desktop in it).
+  try {
+    const tab = await chrome.tabs.get(launcher.id);
+    if (!HC_CONFIG.isWebphoneUrl(tab.url || tab.pendingUrl || '')) await chrome.tabs.remove(launcher.id);
+  } catch (_) { /* already closed */ }
+
+  if (!app) {
+    // Uninstalled, or the user declined to open it: stop trying until the
+    // app is seen again.
+    log('The desktop app did not start; using the extension window.');
+    await chrome.storage.local.remove(appInstalledKey(origin));
+    return null;
+  }
+  await chrome.windows.update(app.windowId, { focused: true });
+  return app;
 }
 
 chrome.windows.onRemoved.addListener(async (windowId) => {
@@ -384,6 +504,16 @@ async function doDial(number) {
     await chrome.windows.update(tab.windowId, { focused: true });
     await chrome.tabs.update(tab.id, { active: true });
     return sendLink(tab.id, path, settings.autoDial);
+  }
+
+  // Nothing open, but the desktop app is installed: start it. It opens with
+  // the number on the dialpad; with auto-dial the call request goes in as a
+  // message, as for an open desktop.
+  const app = await launchInstalledApp(region, path);
+  if (app) {
+    if (!settings.autoDial) return;
+    await waitForTabComplete(app.id);
+    return sendLink(app.id, path, true);
   }
 
   // Nothing open. Without auto-dial the URL alone does it: /dial puts the
