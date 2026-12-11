@@ -143,6 +143,14 @@
     "message": "Se disattivato, il numero viene solo inserito nel tastierino e sei tu ad avviare la chiamata.",
     "description": ""
   },
+  "iconsEverywhere": {
+    "message": "Mostra le icone su tutti i siti",
+    "description": ""
+  },
+  "iconsEverywhereHint": {
+    "message": "Se attivo, le icone appaiono su ogni pagina; disattiva un sito qui sotto. Se disattivato, solo sulle home page e sulle pagine scelte.",
+    "description": ""
+  },
   "iconsOnSite": {
     "message": "Icone di chiamata su questo sito",
     "description": ""
@@ -152,7 +160,7 @@
     "description": ""
   },
   "modeSelectedHint": {
-    "message": "Le icone appaiono solo nelle pagine elencate. Predefinito: home page.",
+    "message": "Le icone appaiono solo nelle pagine elencate.",
     "description": ""
   },
   "modeAll": {

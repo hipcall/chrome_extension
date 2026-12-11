@@ -5,10 +5,18 @@
  *    the system dialer (original behaviour of this extension).
  * 2) Call icons: phone numbers on the page (tel: links and plain text) get a
  *    small Hipcall icon; clicking it calls the number. Icons are only shown on
- *    the pages allowed in popup → Settings (default: home page only) and are
- *    added/removed live when the setting changes.
+ *    the pages allowed in popup → Settings (default: home page only, or every
+ *    page with "Show icons on all sites") and are added/removed live when the
+ *    setting changes.
  * 3) Content loaded later (SPA navigation, infinite scroll...) is picked up by
  *    a MutationObserver.
+ *
+ * The icons are never put into the site's HTML. They live in one layer of our
+ * own on top of the page (a closed shadow root) and are moved next to the
+ * numbers they belong to. Changing the site's HTML broke too many pages: React
+ * / Vue re-renders removed the icons (or failed on the changed text), grid and
+ * flex layouts put the icon in a cell of its own, far from the number, and the
+ * site's CSS cut or restyled it.
  *
  * Calls are sent to the service worker as { type: 'call', call: <number> }.
  */
@@ -31,23 +39,19 @@
 
   const t = (key, subs) => HC_I18N.t(key, subs);
 
-  const PREFIX = 'hc-c2c';
-  const WRAP_CLASS = `${PREFIX}-number`;
-  const BTN_CLASS = `${PREFIX}-btn`;
-  const STYLE_ID = `${PREFIX}-style`;
-  const TOAST_ID = `${PREFIX}-toast`;
-  const MARK_ATTR = 'data-hc-c2c';  // element already has an icon (element-level matches)
   // Hipcall icon (icons/hipcall-icon.svg) inlined: an <img> pointing to the
   // extension can be blocked by a site's Content-Security-Policy.
   const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false"><path fill="#025196" transform="matrix(1.3333316,0,0,-1.3334178,672.36712,202.749)" d="m 0,0 c -170.44,46.056 -347.124,-56.008 -393.145,-226.345 l -33.533,-124.512 c -5.088,-16.202 -2.544,-33.559 6.244,-48.603 8.788,-15.043 22.433,-24.995 38.621,-29.854 l 93.43,-24.996 c 16.188,-5.091 33.532,-2.545 48.565,6.248 15.032,8.795 24.976,22.45 29.832,38.651 l 24.977,93.268 c 5.088,16.202 2.544,33.559 -6.244,48.602 -8.789,15.044 -22.433,24.995 -38.621,29.855 l -90.886,24.996 c 43.246,108.081 156.333,172.883 272.195,156.682 l -24.976,-90.722 c -5.088,-16.202 -2.544,-33.559 6.244,-48.602 8.787,-15.044 22.432,-24.996 38.62,-29.855 l 93.43,-24.996 c 16.188,-5.091 33.533,-2.546 48.565,6.248 15.032,8.795 24.976,22.451 29.832,38.651 l 24.977,93.268 c 5.088,16.202 2.544,33.559 -6.244,48.602 -8.788,15.044 -22.433,24.995 -38.621,29.855 z m -246.525,-299.941 -24.976,-93.27 -93.43,24.995 24.976,93.27 z m 328.623,112.014 -93.43,24.995 24.977,93.27 93.429,-24.995 z"/></svg>';
   const TEL_LINK = 'a[href^="tel:" i]';
+  const ICON_SIZE = 18;
+  const ICON_GAP = 4;
 
   // Text inside these elements is never scanned.
   const SKIP_SELECTOR = [
     'script', 'style', 'noscript', 'template', 'textarea', 'input', 'select',
     'option', 'button', 'code', 'pre', 'svg', 'canvas', 'iframe', 'head', 'title',
     '[contenteditable=""]', '[contenteditable="true"]', '[role="textbox"]',
-    TEL_LINK, `.${WRAP_CLASS}`, `.${BTN_CLASS}`
+    TEL_LINK
   ].join(',');
 
   // Account region (js/config.js) decides which national formats are detected
@@ -67,75 +71,80 @@
     return n ? n.dial : '';
   }
 
-  function injectStyles() {
-    if (document.getElementById(STYLE_ID)) return;
-    const style = document.createElement('style');
-    style.id = STYLE_ID;
-    style.textContent = `
-      .${WRAP_CLASS} { white-space: nowrap !important; }
-      .${BTN_CLASS} {
-        all: unset;
-        box-sizing: border-box !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 18px !important;
-        height: 18px !important;
-        min-width: 18px !important;
-        margin: 0 0 0 4px !important;
-        padding: 0 !important;
-        border: 0 !important;
-        border-radius: 4px !important;
-        background: transparent !important;
-        vertical-align: middle !important;
-        line-height: 1 !important;
-        cursor: pointer !important;
-        opacity: 0.85;
-        transition: transform .15s ease, opacity .15s ease, box-shadow .15s ease !important;
-        position: relative !important;
-        top: -1px !important;
-      }
-      .${BTN_CLASS}:hover {
-        opacity: 1;
-        transform: scale(1.15);
-        box-shadow: 0 0 0 3px rgba(11, 79, 156, .18) !important;
-      }
-      .${BTN_CLASS}:active { transform: scale(.95); }
-      .${BTN_CLASS}.${PREFIX}-pin-left,
-      .${BTN_CLASS}.${PREFIX}-pin-right,
-      .${BTN_CLASS}.${PREFIX}-pin-at {
-        position: absolute !important;
-        top: 50% !important;
-        margin: 0 !important;
-        transform: translateY(-50%);
-      }
-      .${BTN_CLASS}.${PREFIX}-pin-left { right: 100% !important; left: auto !important; margin-right: 6px !important; }
-      .${BTN_CLASS}.${PREFIX}-pin-right { left: 100% !important; right: auto !important; margin-left: 6px !important; }
-      .${BTN_CLASS}.${PREFIX}-pin-left:hover,
-      .${BTN_CLASS}.${PREFIX}-pin-right:hover,
-      .${BTN_CLASS}.${PREFIX}-pin-at:hover { transform: translateY(-50%) scale(1.15); }
-      .${BTN_CLASS}:focus-visible {
-        outline: 2px solid #0b4f9c !important;
-        outline-offset: 2px !important;
-      }
-      .${BTN_CLASS} > svg {
-        all: unset;
-        display: block !important;
-        width: 16px !important;
-        height: 16px !important;
-        max-width: none !important;
-        pointer-events: none !important;
-      }
-      .${BTN_CLASS}.${PREFIX}-sent {
-        opacity: 1;
-        box-shadow: 0 0 0 3px rgba(22, 163, 74, .45) !important;
-      }
-      .${BTN_CLASS}.${PREFIX}-error {
-        opacity: 1;
-        box-shadow: 0 0 0 3px rgba(220, 38, 38, .45) !important;
-      }
-    `;
-    (document.head || document.documentElement).appendChild(style);
+  /** Shadow root of an element, open or closed (extensions may read both). */
+  function shadowOf(el) {
+    try {
+      if (chrome.dom && chrome.dom.openOrClosedShadowRoot) return chrome.dom.openOrClosedShadowRoot(el) || null;
+    } catch (_) { /* fall through */ }
+    return el.shadowRoot || null;
+  }
+
+  /** Parent element, stepping out of a shadow root to its host. */
+  function parentOf(el) {
+    if (el.parentElement) return el.parentElement;
+    const root = el.getRootNode();
+    return root && root.host ? root.host : null;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Overlay: our own layer on top of the page                           */
+  /* ------------------------------------------------------------------ */
+
+  const OVERLAY_CSS = `
+    .btn {
+      position: absolute; left: 0; top: 0;
+      box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center;
+      width: ${ICON_SIZE}px; height: ${ICON_SIZE}px;
+      margin: 0; padding: 0; border: 0; border-radius: 4px;
+      background: rgba(255, 255, 255, .85);
+      cursor: pointer;
+      pointer-events: auto;
+      opacity: .9;
+      transition: opacity .15s ease, box-shadow .15s ease;
+    }
+    .btn[hidden] { display: none; }
+    .btn:hover { opacity: 1; box-shadow: 0 0 0 3px rgba(11, 79, 156, .18); }
+    .btn:hover > svg { transform: scale(1.15); }
+    .btn:active > svg { transform: scale(.95); }
+    .btn:focus-visible { outline: 2px solid #0b4f9c; outline-offset: 2px; }
+    .btn > svg {
+      display: block; width: 16px; height: 16px;
+      pointer-events: none; transition: transform .15s ease;
+    }
+    .btn.sent { opacity: 1; box-shadow: 0 0 0 3px rgba(22, 163, 74, .45); }
+    .btn.error { opacity: 1; box-shadow: 0 0 0 3px rgba(220, 38, 38, .45); }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px;
+      max-width: 320px; padding: 10px 14px; border-radius: 8px;
+      background: #0b4f9c; color: #fff;
+      font: 13px/1.4 system-ui, sans-serif;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+      pointer-events: none;
+    }
+    .toast[hidden] { display: none; }
+  `;
+
+  let host = null;     // <hipcall-c2c> on <html>, outside the site's <body>
+  let shadow = null;   // closed: the page cannot reach (or click) our buttons
+  let layer = null;
+
+  function ensureHost() {
+    if (!host) {
+      host = document.createElement('hipcall-c2c');
+      host.setAttribute('style', [
+        'all:initial', 'display:block', 'position:fixed', 'left:0', 'top:0',
+        'width:0', 'height:0', 'margin:0', 'padding:0', 'border:0',
+        'overflow:visible', 'z-index:2147483647', 'pointer-events:none'
+      ].map((d) => d + '!important').join(';'));
+      shadow = host.attachShadow({ mode: 'closed' });
+      const style = document.createElement('style');
+      style.textContent = OVERLAY_CSS;
+      layer = document.createElement('div');
+      shadow.append(style, layer);
+    }
+    // Some sites rebuild <html>'s children; put the layer back.
+    if (!host.isConnected) document.documentElement.appendChild(host);
   }
 
   /* ------------------------------------------------------------------ */
@@ -149,14 +158,14 @@
   function call(number, btn) {
     const flash = (cls) => {
       if (!btn) return;
-      btn.classList.remove(`${PREFIX}-sent`, `${PREFIX}-error`);
+      btn.classList.remove('sent', 'error');
       btn.classList.add(cls);
       setTimeout(() => btn.classList.remove(cls), 1200);
     };
 
     // The extension was updated/reloaded: this page still runs the old script.
     if (!isAlive()) {
-      flash(`${PREFIX}-error`);
+      flash('error');
       showToast(t('toastReloadPage'));
       return;
     }
@@ -167,39 +176,34 @@
           const reason = (chrome.runtime.lastError && chrome.runtime.lastError.message) ||
             (response && response.error) || '';
           console.warn('[Hipcall] call failed:', reason);
-          flash(`${PREFIX}-error`);
+          flash('error');
           showToast(t('toastCallFailed', [reason]));
           return;
         }
-        flash(`${PREFIX}-sent`);
+        flash('sent');
         showToast(t('toastCalling', [number]));
       });
     } catch (err) {
       console.warn('[Hipcall] extension context invalidated, reload the page.', err);
-      flash(`${PREFIX}-error`);
+      flash('error');
       showToast(t('toastReloadPage'));
     }
   }
 
+  let toast = null;
   let toastTimer = null;
   function showToast(text) {
-    let el = document.getElementById(TOAST_ID);
-    if (!el) {
-      el = document.createElement('div');
-      el.id = TOAST_ID;
-      el.setAttribute('role', 'status');
-      el.style.cssText = [
-        'position:fixed', 'right:16px', 'bottom:16px', 'z-index:2147483647',
-        'background:#0b4f9c', 'color:#fff', 'font:13px/1.4 system-ui,sans-serif',
-        'padding:10px 14px', 'border-radius:8px', 'box-shadow:0 4px 14px rgba(0,0,0,.25)',
-        'max-width:320px', 'pointer-events:none'
-      ].join(';');
-      (document.body || document.documentElement).appendChild(el);
+    ensureHost();
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.setAttribute('role', 'status');
+      shadow.appendChild(toast);
     }
-    el.textContent = text;
-    el.style.display = 'block';
+    toast.textContent = text;
+    toast.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 3500);
   }
 
   /* ------------------------------------------------------------------ */
@@ -226,29 +230,93 @@
   /* 2) Call icons                                                       */
   /* ------------------------------------------------------------------ */
 
+  /*
+   * Every number found is a "target": where the number is on the page, and
+   * the icon that belongs to it. The page itself is never changed.
+   *   { number, range }          number in text (one text node, or split over several)
+   *   { number, el }             the element shows the number (tel: link, split markup)
+   *   { number, el, hidden }     the number is in an attribute or drawn with CSS
+   */
+  const targets = new Set();
+  const textTargets = new WeakMap();    // Text → its targets (node already scanned)
+  const elementTargets = new WeakMap(); // Element → its target
+  const splitDone = new WeakMap();      // Element → Set of split numbers already found
+
   function createCallButton(number) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = BTN_CLASS;
+    btn.className = 'btn';
     btn.dataset.number = number;
     btn.title = t('callWithHipcall', [number]);
     btn.setAttribute('aria-label', t('callWithHipcall', [number]));
-
     btn.innerHTML = ICON_SVG;
-
-    btn.addEventListener('click', onCallButtonClick, true);
+    btn.addEventListener('click', onCallButtonClick);
+    layer.appendChild(btn);
     return btn;
   }
 
   function onCallButtonClick(event) {
-    // Do not trigger the surrounding link/form.
     event.preventDefault();
     event.stopPropagation();
-    // The page can reach our button too (`.click()`); only the user may call.
+    // Only the user may call (the page cannot reach the button anyway: closed root).
     if (!event.isTrusted) return;
     const btn = event.currentTarget;
     const number = btn.dataset.number;
     if (number) call(number, btn);
+  }
+
+  /** What the target's position is checked against to notice it changed. */
+  function signature(target) {
+    if (target.range) return target.range.toString();
+    const el = target.el;
+    return (el.textContent || '') + '|' + ATTRS.map((a) => el.getAttribute(a) || '').join('|');
+  }
+
+  /** Ancestors that may cut the number off (overflow other than visible). */
+  function clipAncestors(el) {
+    const out = [];
+    for (let p = parentOf(el); p && p !== document.documentElement && p !== document.body; p = parentOf(p)) {
+      const s = getComputedStyle(p);
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible') out.push(p);
+    }
+    return out;
+  }
+
+  function addTarget(target) {
+    const anchor = target.el ||
+      (target.range.commonAncestorContainer.nodeType === Node.ELEMENT_NODE
+        ? target.range.commonAncestorContainer
+        : target.range.commonAncestorContainer.parentElement);
+    if (!anchor) return null;
+    target.anchor = anchor;
+    target.sig = signature(target);
+    target.clips = clipAncestors(anchor);
+    if (target.hidden) target.drawn = drawnText(anchor);
+    if (target.el) elementTargets.set(target.el, target);
+    targets.add(target);
+    scheduleLayout();
+    return target;
+  }
+
+  function removeTarget(target) {
+    targets.delete(target);
+    if (target.btn) target.btn.remove();
+    if (target.textNode) {
+      const list = (textTargets.get(target.textNode) || []).filter((x) => x !== target);
+      if (list.length) textTargets.set(target.textNode, list);
+      else textTargets.delete(target.textNode);
+    }
+    if (target.el && elementTargets.get(target.el) === target) elementTargets.delete(target.el);
+    if (target.splitOwner) {
+      const done = splitDone.get(target.splitOwner);
+      if (done) done.delete(target.splitKey);
+    }
+  }
+
+  /** Inside (or itself) an element that already has an icon. */
+  function insideElementTarget(el) {
+    for (let p = el; p; p = p.parentElement) if (elementTargets.has(p)) return true;
+    return false;
   }
 
   function processTelLinks(root) {
@@ -257,12 +325,10 @@
       if (root.matches(TEL_LINK)) links.push(root);
       links.push(...root.querySelectorAll(TEL_LINK));
     }
-
     for (const link of links) {
-      const next = link.nextElementSibling;
-      if (next && next.classList.contains(BTN_CLASS)) continue; // already added
+      if (elementTargets.has(link)) continue;
       const number = numberFromTelHref(link.getAttribute('href'));
-      if (number) link.insertAdjacentElement('afterend', createCallButton(number));
+      if (number) addTarget({ number, el: link });
     }
   }
 
@@ -290,37 +356,18 @@
     return nodes;
   }
 
-  /** Wraps every phone number of a text node in a <span> followed by an icon. */
+  /** A target for every phone number of a text node. */
   function processTextNode(textNode) {
-    if (!textNode.isConnected || !textNode.parentNode) return;
-
-    const text = textNode.nodeValue;
-    let fragment = null;
-    let lastIndex = 0;
-
-    for (const match of HC_PHONE.findAll(text, region)) {
-      const raw = match.raw;
-      const number = match.number.dial;
-
-      if (!fragment) fragment = document.createDocumentFragment();
-      if (match.index > lastIndex) {
-        fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
-      }
-
-      const wrapper = document.createElement('span');
-      wrapper.className = WRAP_CLASS;
-      wrapper.appendChild(document.createTextNode(raw));
-      wrapper.appendChild(createCallButton(number));
-      fragment.appendChild(wrapper);
-
-      lastIndex = match.index + raw.length;
+    if (!textNode.isConnected || textTargets.has(textNode)) return;
+    const list = [];
+    for (const match of HC_PHONE.findAll(textNode.nodeValue, region)) {
+      const range = document.createRange();
+      range.setStart(textNode, match.index);
+      range.setEnd(textNode, match.index + match.raw.length);
+      const target = addTarget({ number: match.number.dial, range, textNode });
+      if (target) list.push(target);
     }
-
-    if (!fragment) return;
-    if (lastIndex < text.length) {
-      fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
-    }
-    textNode.parentNode.replaceChild(fragment, textNode);
+    if (list.length) textTargets.set(textNode, list);
   }
 
   /* ---- Element-level matches ------------------------------------- */
@@ -339,7 +386,6 @@
     return n ? n.dial : null;
   }
 
-
   function pseudoText(el) {
     let out = '';
     for (const pseudo of ['::before', '::after']) {
@@ -349,10 +395,17 @@
     return out;
   }
 
-  function hasIcon(el) {
-    if (el.hasAttribute(MARK_ATTR) || el.querySelector(`.${BTN_CLASS}, [${MARK_ATTR}]`)) return true;
-    const next = el.nextElementSibling;
-    return !!(next && next.classList.contains(BTN_CLASS));
+  /** Width of the text a site draws with ::before/::after, and its alignment. */
+  function drawnText(el) {
+    const text = pseudoText(el).trim();
+    if (!text) return { width: 0, right: false };
+    const style = getComputedStyle(el, '::before');
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return {
+      width: ctx.measureText(text).width,
+      right: /right|end/.test(getComputedStyle(el).textAlign)
+    };
   }
 
   /** Text of an element with its parts separated by spaces ("Cep" + "0 (532)…" → "Cep 0 (532)…"). */
@@ -362,6 +415,14 @@
     let n;
     while ((n = walker.nextNode())) parts.push(n.nodeValue);
     return parts.join(' ').replace(/\s+/g, ' ').trim();
+  }
+
+  /** Does the element hold a text node that already has a target? */
+  function hasTextTarget(el) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) if (textTargets.has(n)) return true;
+    return false;
   }
 
   /**
@@ -388,63 +449,10 @@
     return null;
   }
 
-  function addElementIcon(el, { number, hidden }) {
-    el.setAttribute(MARK_ATTR, '');
-    const btn = createCallButton(number);
-    // Hidden numbers are drawn by the element itself (::before / attr()), so the
-    // icon goes inside it: right after the number, inside the same box. Placing
-    // it after the element could push it out of fixed-size contact boxes.
-    if (hidden) {
-      el.appendChild(btn);
-      fixWrappedIcon(el, btn);
-      return;
-    }
-    const display = getComputedStyle(el).display;
-    if (display.startsWith('inline') || el.matches('a, span, b, strong, em, i, small, label')) {
-      el.insertAdjacentElement('afterend', btn);
-    } else {
-      el.appendChild(btn);
-    }
-  }
-
-  /**
-   * If the site draws the number as a block (e.g. display:block ::before), the
-   * appended icon falls onto a new line below it. In that case pin the icon
-   * vertically centred next to the number, on the side that has free space.
-   */
-  function fixWrappedIcon(el, btn) {
-    const er = el.getBoundingClientRect();
-    const br = btn.getBoundingClientRect();
-    if (!er.height || br.top - er.top <= 8) return; // same line as the number: fine
-
-    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-    const parent = el.parentElement ? el.parentElement.getBoundingClientRect() : er;
-    const need = br.width + 8;
-    const spaceLeft = er.left - parent.left;
-    const spaceRight = parent.right - er.right;
-    const rightAligned = /right|end/.test(getComputedStyle(el).textAlign);
-
-    if (spaceLeft >= need && (rightAligned || spaceRight < need)) {
-      btn.classList.add(`${PREFIX}-pin-left`);   // ⟨icon⟩ 0 (554) 464 60 60
-    } else if (spaceRight >= need) {
-      btn.classList.add(`${PREFIX}-pin-right`);  // 0 (554) 464 60 60 ⟨icon⟩
-    } else {
-      // The element spans the whole box: place the icon right after the drawn text.
-      const text = pseudoText(el).trim();
-      const style = getComputedStyle(el, '::before');
-      const ctx = document.createElement('canvas').getContext('2d');
-      ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      const width = ctx.measureText(text).width;
-      btn.classList.add(`${PREFIX}-pin-at`);
-      if (rightAligned) btn.style.setProperty('right', `${Math.round(width + 6)}px`, 'important');
-      else btn.style.setProperty('left', `${Math.round(width + 6)}px`, 'important');
-    }
-  }
-
   function processElements(root) {
     if (!root || root.nodeType !== Node.ELEMENT_NODE) return;
     const candidates = [root, ...root.querySelectorAll('*')].filter((el) =>
-      !el.closest(SKIP_SELECTOR) && !el.closest(`[${MARK_ATTR}]`) && !hasIcon(el));
+      !el.closest(SKIP_SELECTOR) && !insideElementTarget(el));
 
     const found = new Map();
     for (const el of candidates) {
@@ -454,7 +462,10 @@
     // Keep the innermost element that shows the whole number.
     for (const [el, match] of found) {
       const inner = Array.from(found.keys()).some((other) => other !== el && el.contains(other));
-      if (!inner && el.isConnected && !hasIcon(el)) addElementIcon(el, match);
+      if (inner || !el.isConnected || insideElementTarget(el)) continue;
+      // The text pass already found it (a number in a single text node).
+      if (!match.hidden && hasTextTarget(el)) continue;
+      addTarget({ number: match.number, el, hidden: match.hidden });
     }
   }
 
@@ -462,8 +473,8 @@
    * Numbers split over several text nodes inside a long line, e.g. an e-mail
    * signature "… | <span>0 </span><span>(850)</span> 885 00 00 | …": the text
    * pass sees only pieces and the element pass skips long elements. Here the
-   * text of a (short enough) element is joined, and the icon is put right
-   * after the last piece of each number.
+   * text of a (short enough) element is joined, and the number is the range
+   * from its first to its last piece.
    */
   const MAX_SPLIT_TEXT = 600;
 
@@ -472,7 +483,7 @@
     const elements = [root, ...root.querySelectorAll('*')].filter((el) => {
       const text = el.textContent || '';
       return el.childNodes.length > 1 && text.length <= MAX_SPLIT_TEXT &&
-        MIN_DIGITS_REGEX.test(text) && !el.closest(SKIP_SELECTOR) && !el.closest(`[${MARK_ATTR}]`);
+        MIN_DIGITS_REGEX.test(text) && !el.closest(SKIP_SELECTOR) && !insideElementTarget(el);
     });
     for (const el of elements) {
       if (!el.isConnected) continue;
@@ -491,38 +502,245 @@
         for (let i = starts.length - 1; i >= 0; i--) if (starts[i] <= pos) return i;
         return 0;
       };
-      // From the end, so splitting a node does not move the earlier matches.
-      const matches = HC_PHONE.findAll(text, region).reverse();
-      for (const m of matches) {
+      for (const m of HC_PHONE.findAll(text, region)) {
         const first = nodeAt(m.index);
         const last = nodeAt(m.index + m.raw.length - 1);
         if (first === last) continue; // inside one text node: the text pass handles it
         const range = document.createRange();
-        range.setStart(nodes[first], 0);
-        range.setEnd(nodes[last], 0);
-        const common = range.commonAncestorContainer;
-        if (common !== el) continue; // an inner element holds it: handled there
-        if (nodes.slice(first, last + 1).some((x) => x.parentElement.closest(`[${MARK_ATTR}], .${WRAP_CLASS}`))) continue;
-        const endNode = nodes[last];
-        const offset = m.index + m.raw.length - starts[last];
-        const next = endNode.nextSibling;
-        if (next && next.nodeType === Node.ELEMENT_NODE && next.classList.contains(BTN_CLASS)) continue;
-        if (offset < endNode.nodeValue.length) endNode.splitText(offset);
-        endNode.parentNode.insertBefore(createCallButton(m.number.dial), endNode.nextSibling);
+        range.setStart(nodes[first], m.index - starts[first]);
+        range.setEnd(nodes[last], m.index + m.raw.length - starts[last]);
+        if (range.commonAncestorContainer !== el) continue; // an inner element holds it: handled there
+        const parts = nodes.slice(first, last + 1);
+        if (parts.some((x) => textTargets.has(x) || insideElementTarget(x.parentElement))) continue;
+        const key = `${m.index}:${m.raw}`;
+        let done = splitDone.get(el);
+        if (done && done.has(key)) continue;
+        if (!done) splitDone.set(el, (done = new Set()));
+        done.add(key);
+        addTarget({ number: m.number.dial, range, splitOwner: el, splitKey: key });
+      }
+    }
+  }
+
+  /** Shadow roots below `root` that are not watched yet: watch and scan them. */
+  function scanShadowRoots(root) {
+    for (const el of [root, ...root.querySelectorAll('*')]) {
+      const sr = shadowOf(el);
+      if (sr && !observedRoots.has(sr)) {
+        observeRoot(sr);
+        for (const child of sr.children) scan(child);
       }
     }
   }
 
   function scan(root) {
     if (!root || !root.isConnected) return;
-    // Take the element first: wrapping a number replaces a text node, which
-    // then has no parent any more.
+    if (root.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+      for (const child of root.children) scan(child);
+      return;
+    }
     const el = root.nodeType === Node.TEXT_NODE ? root.parentElement : root;
     processTelLinks(root);
     collectTextNodes(root).forEach(processTextNode);
-    if (!el || !el.isConnected) return;
+    // Comments and other non-element nodes added to the page: nothing more to do.
+    if (!el || el.nodeType !== Node.ELEMENT_NODE || !el.isConnected) return;
     processElements(el);
     processSplitNumbers(el);
+    scanShadowRoots(el);
+  }
+
+  /* ---- Placing the icons ----------------------------------------- */
+
+  /**
+   * Where the number is on screen (viewport coordinates).
+   * @returns {{rects: DOMRect[], left, right, top, bottom}|null} the line box
+   *          of the number's end, which the icon is put next to.
+   */
+  function numberBox(target) {
+    let rects;
+    if (target.hidden && target.drawn.width) {
+      // Drawn with CSS: the element's box, as wide as the drawn text.
+      const r = target.el.getBoundingClientRect();
+      const w = Math.min(target.drawn.width, r.width);
+      const left = target.drawn.right ? r.right - w : r.left;
+      rects = [new DOMRect(left, r.top, w, r.height)];
+    } else {
+      let range = target.range;
+      if (!range) {
+        range = document.createRange();
+        range.selectNodeContents(target.el);
+      }
+      rects = Array.from(range.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
+      if (!rects.length && target.el) {
+        const r = target.el.getBoundingClientRect();
+        if (r.width && r.height) rects = [r];
+      }
+    }
+    if (!rects.length) return null;
+    const end = rects[rects.length - 1];
+    return { rects, left: end.left, right: end.right, top: end.top, bottom: end.bottom };
+  }
+
+  /** Is `hit` (what is on top of the number) part of something that covers it? */
+  function coveredBy(hit, anchor) {
+    for (let el = hit, i = 0; el && i < 25; el = parentOf(el), i++) {
+      // Reached an ancestor of the number: the number's own content (or a
+      // transparent anti-copy layer in the same box), not something above it.
+      if (el.contains(anchor)) return false;
+      if (el.matches('dialog[open], [aria-modal="true"]')) return true;
+      const pos = getComputedStyle(el).position;
+      if (pos === 'fixed' || pos === 'sticky') return true; // popup, sticky header…
+    }
+    return false;
+  }
+
+  function isShown(target, box, vw, vh) {
+    if (box.right <= 0 || box.left >= vw || box.bottom <= 0 || box.top >= vh) return false;
+    const anchor = target.anchor;
+    if (anchor.checkVisibility && !anchor.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
+    const cx = (box.left + box.right) / 2;
+    const cy = (box.top + box.bottom) / 2;
+    // Scrolled out of a scrolling box / cut off by overflow:hidden.
+    for (const c of target.clips) {
+      const r = c.getBoundingClientRect();
+      if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return false;
+    }
+    // Covered by a dialog or a sticky header.
+    const root = anchor.getRootNode();
+    const hit = (root.elementFromPoint ? root : document).elementFromPoint(cx, cy);
+    if (hit && hit !== host && !anchor.contains(hit) && !hit.contains(anchor) && coveredBy(hit, anchor)) return false;
+    return true;
+  }
+
+  /**
+   * Box of the first visible character after the number, or null. Used to
+   * see whether the icon would cover the text that follows the number.
+   */
+  function textAfterBox(target) {
+    const root = target.anchor.getRootNode();
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    let from = 0;
+    if (target.range) {
+      node = target.range.endContainer;
+      from = target.range.endOffset;
+      if (node.nodeType !== Node.TEXT_NODE) return null;
+      walker.currentNode = node;
+    } else {
+      // After the element: the first text node that is not inside it.
+      walker.currentNode = target.el;
+      while ((node = walker.nextNode()) && target.el.contains(node)) { /* skip */ }
+      if (!node) return null;
+    }
+    for (let i = 0; node && i < 4; i++, node = walker.nextNode(), from = 0) {
+      const at = node.nodeValue.slice(from).search(/\S/);
+      if (at < 0) continue;
+      const range = document.createRange();
+      range.setStart(node, from + at);
+      range.setEnd(node, from + at + 1);
+      const r = range.getBoundingClientRect();
+      return r.width || r.height ? r : null;
+    }
+    return null;
+  }
+
+  /** Would an icon right of the number cover the text that follows it? */
+  function coversText(target, box) {
+    const r = textAfterBox(target);
+    if (!r) return false;
+    const sameLine = r.top < box.bottom && r.bottom > box.top;
+    return sameLine && r.right > box.right && r.left < box.right + ICON_GAP + ICON_SIZE;
+  }
+
+  function isStale(target) {
+    if (!target.anchor.isConnected) return true;
+    if (target.range && (target.range.collapsed || !target.range.startContainer.isConnected)) return true;
+    return signature(target) !== target.sig;
+  }
+
+  /** Puts every icon next to its number; hides those whose number is not visible. */
+  function layout() {
+    layoutScheduled = false;
+    if (!active) return;
+    if (!isAlive()) { teardown(); return; }
+    ensureHost();
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = document.documentElement.clientHeight || window.innerHeight;
+
+    // Read everything first, then write: no forced re-layout per icon.
+    const plan = [];
+    for (const target of targets) {
+      if (isStale(target)) {
+        // A changed text node is scanned again as a whole: drop all its numbers.
+        const same = target.textNode ? textTargets.get(target.textNode) || [target] : [target];
+        same.forEach(removeTarget);
+        // Changed text: look at it again. Removed: nothing to do.
+        const again = target.textNode || target.splitOwner || target.el;
+        if (again && again.isConnected) { pendingRoots.add(again); scheduleFlush(); }
+        continue;
+      }
+      const box = numberBox(target);
+      target.box = box;
+      if (!box || !isShown(target, box, vw, vh)) { plan.push([target, null]); continue; }
+      let x = box.right + ICON_GAP;
+      if (x + ICON_SIZE > vw) x = box.left - ICON_GAP - ICON_SIZE; // no room on the right
+      const y = (box.top + box.bottom) / 2 - ICON_SIZE / 2;
+      target.icon = { x, y };
+      // Text right behind the number ("call 0212 555 12 34 now"): the icon
+      // would cover it, so it is shown only while the pointer is on the number.
+      target.onHover = x > box.right && coversText(target, box);
+      if (target.onHover && hovered !== target) { plan.push([target, null]); continue; }
+      plan.push([target, { x: Math.round(x), y: Math.round(y) }]);
+    }
+    for (const [target, pos] of plan) {
+      if (!pos) {
+        if (target.btn) target.btn.hidden = true;
+        continue;
+      }
+      if (!target.btn) target.btn = createCallButton(target.number);
+      target.btn.hidden = false;
+      target.btn.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+    }
+  }
+
+  /* ---- Icons shown on hover (they would cover text) --------------- */
+
+  let hovered = null;
+  let pointer = null;
+  let hoverScheduled = false;
+
+  /** The number (or its icon) under the pointer, among the hover-only ones. */
+  function hoverTargetAt(x, y) {
+    for (const target of targets) {
+      if (!target.onHover || !target.box || !target.icon) continue;
+      const inNumber = target.box.rects.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+      const inIcon = x >= target.icon.x - ICON_GAP && x <= target.icon.x + ICON_SIZE &&
+        y >= target.icon.y && y <= target.icon.y + ICON_SIZE;
+      if (inNumber || inIcon) return target;
+    }
+    return null;
+  }
+
+  function onPointerMove(e) {
+    if (!active) return;
+    pointer = { x: e.clientX, y: e.clientY };
+    if (hoverScheduled) return;
+    hoverScheduled = true;
+    requestAnimationFrame(() => {
+      hoverScheduled = false;
+      const now = pointer ? hoverTargetAt(pointer.x, pointer.y) : null;
+      if (now !== hovered) {
+        hovered = now;
+        scheduleLayout();
+      }
+    });
+  }
+
+  let layoutScheduled = false;
+  function scheduleLayout() {
+    if (layoutScheduled || !active) return;
+    layoutScheduled = true;
+    requestAnimationFrame(layout);
   }
 
   /* ------------------------------------------------------------------ */
@@ -537,22 +755,12 @@
     attributes: true, attributeFilter: ATTRS
   };
 
-  function isOwnNode(node) {
-    return (
-      node.nodeType === Node.ELEMENT_NODE &&
-      (node.classList.contains(BTN_CLASS) ||
-        node.classList.contains(WRAP_CLASS) ||
-        node.id === STYLE_ID ||
-        node.id === TOAST_ID)
-    );
-  }
-
   function collectMutations(mutations) {
     for (const m of mutations) {
       if (m.type === 'characterData' || m.type === 'attributes') {
-        if (!isOwnNode(m.target)) pendingRoots.add(m.target);
+        pendingRoots.add(m.target);
       } else {
-        m.addedNodes.forEach((n) => { if (!isOwnNode(n)) pendingRoots.add(n); });
+        m.addedNodes.forEach((n) => { if (n !== host) pendingRoots.add(n); });
       }
     }
   }
@@ -564,60 +772,83 @@
       flushScheduled = false;
       flush();
     };
-    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 500 });
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 200 });
     else setTimeout(run, 200);
   }
 
   function flush() {
     if (!active) { pendingRoots.clear(); return; }
-    // Collect queued records first so nothing is lost, then pause observing
-    // so our own DOM changes do not trigger another round.
-    collectMutations(observer.takeRecords());
-    observer.disconnect();
-
+    // The page is never changed by us, so no need to pause the observer.
     const roots = Array.from(pendingRoots);
     pendingRoots.clear();
-    try {
-      roots.forEach(scan);
-    } finally {
-      if (active) observer.observe(document.body, OBSERVER_OPTIONS);
-    }
+    roots.forEach(scan);
   }
 
+  // New content → scan it.
   const observer = new MutationObserver((mutations) => {
     collectMutations(mutations);
     scheduleFlush();
   });
+  // Anything that may move a number (class/style changes, accordions,
+  // images loading…) → put the icons in place again.
+  const layoutObserver = new MutationObserver(() => scheduleLayout());
+
+  const observedRoots = new Set(); // document.body and the shadow roots in it
+
+  function observeRoot(root) {
+    if (observedRoots.has(root)) return;
+    observedRoots.add(root);
+    observer.observe(root, OBSERVER_OPTIONS);
+    layoutObserver.observe(root, { attributes: true, childList: true, characterData: true, subtree: true });
+    // Scroll events do not leave a shadow root.
+    if (root !== document.body) root.addEventListener('scroll', scheduleLayout, { capture: true, passive: true });
+  }
 
   /* ------------------------------------------------------------------ */
   /* On/off per page (popup → Settings)                                  */
   /* ------------------------------------------------------------------ */
 
   let active = false;
+  let tick = null;
 
   function activate() {
     if (active) return;
     active = true;
-    injectStyles();
+    ensureHost();
+    observeRoot(document.body);
     scan(document.body);
-    observer.observe(document.body, OBSERVER_OPTIONS);
+    // Safety net for movements nothing tells us about (CSS animations, fonts…).
+    tick = setInterval(() => { if (!document.hidden) scheduleLayout(); }, 1000);
+    scheduleLayout();
   }
 
-  /** Removes the icons and turns the wrapped numbers back into plain text. */
+  /** Removes all icons; the page itself was never changed. */
   function deactivate() {
     if (!active) return;
     active = false;
+    clearInterval(tick);
     observer.disconnect();
+    layoutObserver.disconnect();
+    for (const root of observedRoots) {
+      if (root !== document.body) root.removeEventListener('scroll', scheduleLayout, { capture: true });
+    }
+    observedRoots.clear();
     pendingRoots.clear();
-    document.querySelectorAll(`.${BTN_CLASS}`).forEach((b) => b.remove());
-    document.querySelectorAll(`[${MARK_ATTR}]`).forEach((el) => el.removeAttribute(MARK_ATTR));
-    const parents = new Set();
-    document.querySelectorAll(`.${WRAP_CLASS}`).forEach((w) => {
-      if (w.parentNode) parents.add(w.parentNode);
-      w.replaceWith(document.createTextNode(w.textContent));
-    });
-    parents.forEach((p) => p.normalize());
+    for (const target of Array.from(targets)) removeTarget(target);
+    hovered = null;
   }
+
+  /** The extension was reloaded: this (old) instance removes everything it added. */
+  function teardown() {
+    deactivate();
+    if (host) host.remove();
+  }
+
+  document.addEventListener('scroll', scheduleLayout, { capture: true, passive: true });
+  document.addEventListener('pointermove', onPointerMove, { capture: true, passive: true });
+  window.addEventListener('resize', scheduleLayout, { passive: true });
+  document.addEventListener('transitionend', scheduleLayout, true);
+  document.addEventListener('animationend', scheduleLayout, true);
 
   const IS_TOP = window === window.top;
   let pageHost = location.hostname;
@@ -664,7 +895,7 @@
       region = (await HC_CONFIG.getSettings()).region;
       refresh();
     }
-    if (HC_SITE_RULES.hostKey(pageHost) in changes) evaluate();
+    if (HC_SITE_RULES.hostKey(pageHost) in changes || HC_SITE_RULES.EVERYWHERE_KEY in changes) evaluate();
   });
 
   // SPA navigation: the service worker sends PAGE_RENDERED on history changes.
@@ -708,16 +939,29 @@
 
     for (let depth = 0; el && depth < 3; depth++, el = el.parentElement) {
       if (el === document.body || el === document.documentElement) break;
-      if (el.classList.contains(BTN_CLASS)) return el.dataset.number;
       if ((el.textContent || '').trim().length > CONTEXT_MAX_TEXT) break;
-      const icon = el.querySelector(`.${BTN_CLASS}`);
-      if (icon) return icon.dataset.number;
       const match = elementPhone(el);
       if (match) return match.number;
       // e.g. right-click beside a CSS-drawn number inside the same small box
       for (const child of el.querySelectorAll(ATTRS.map((a) => `[${a}]`).join(','))) {
         const inner = elementPhone(child);
         if (inner) return inner.number;
+      }
+    }
+    return null;
+  }
+
+  /** Number of an icon, or of a found number, under a point. */
+  function targetNumberAt(x, y) {
+    if (shadow) {
+      const hit = shadow.elementFromPoint(x, y);
+      const btn = hit && hit.closest ? hit.closest('.btn') : null;
+      if (btn) return btn.dataset.number;
+    }
+    for (const target of targets) {
+      const box = target.anchor.isConnected ? numberBox(target) : null;
+      if (box && box.rects.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)) {
+        return target.number;
       }
     }
     return null;
@@ -743,10 +987,12 @@
    * every element under the cursor is checked, topmost first.
    */
   function numberAtPoint(e) {
+    const found = targetNumberAt(e.clientX, e.clientY);
+    if (found) return found;
     const candidates = [e.target, ...(e.composedPath ? e.composedPath().slice(0, 3) : []),
       ...elementsAt(e.clientX, e.clientY).slice(0, 12)];
     for (const el of candidates) {
-      if (!(el instanceof Element) || el === document.body || el === document.documentElement) continue;
+      if (!(el instanceof Element) || el === host || el === document.body || el === document.documentElement) continue;
       const n = numberAt(el);
       if (n) return n;
     }

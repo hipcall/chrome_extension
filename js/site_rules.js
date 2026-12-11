@@ -6,7 +6,8 @@
  *   { mode: 'selected', include: ['/'], exclude: [] }      → only the listed pages
  *   { mode: 'all',      include: [...], exclude: ['/cart'] } → every page except the excluded ones
  *
- * Without a rule the default applies: home page only ('/').
+ * Without a rule the default applies: home page only ('/'), or every page when
+ * "Show icons on all sites" (sync key "iconsEverywhere") is on.
  * A pattern like "/blog/*" matches /blog and every page below it.
  */
 // eslint-disable-next-line no-var
@@ -14,6 +15,8 @@ var HC_SITE_RULES = (() => {
   'use strict';
 
   const DEFAULT_RULE = Object.freeze({ mode: 'selected', include: ['/'], exclude: [] });
+  const EVERYWHERE_RULE = Object.freeze({ mode: 'all', include: [], exclude: [] });
+  const EVERYWHERE_KEY = 'iconsEverywhere';
 
   function hostKey(host) {
     return 'rule:' + String(host || '').toLowerCase().replace(/^www\./, '');
@@ -60,11 +63,12 @@ var HC_SITE_RULES = (() => {
     };
   }
 
+  /** Rule of a site, or the default (which depends on "Show icons on all sites"). */
   async function getRule(host) {
     const key = hostKey(host);
     try {
-      const data = await chrome.storage.sync.get(key);
-      return clone(data[key] || DEFAULT_RULE);
+      const data = await chrome.storage.sync.get([key, EVERYWHERE_KEY]);
+      return clone(data[key] || (data[EVERYWHERE_KEY] ? EVERYWHERE_RULE : DEFAULT_RULE));
     } catch (_) {
       return clone(DEFAULT_RULE);
     }
@@ -82,5 +86,5 @@ var HC_SITE_RULES = (() => {
     return normPath(path) === '/' ? chrome.i18n.getMessage('homePage') : normPath(path);
   }
 
-  return { DEFAULT_RULE, hostKey, normPath, matches, isEnabled, getRule, setRule, resetRule, label };
+  return { DEFAULT_RULE, EVERYWHERE_RULE, EVERYWHERE_KEY, hostKey, normPath, matches, isEnabled, getRule, setRule, resetRule, label };
 })();

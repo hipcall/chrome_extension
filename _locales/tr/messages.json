@@ -143,6 +143,14 @@
     "message": "Kapalıysa numara sadece tuş takımına yazılır, aramayı siz başlatırsınız.",
     "description": ""
   },
+  "iconsEverywhere": {
+    "message": "İkonları tüm sitelerde göster",
+    "description": ""
+  },
+  "iconsEverywhereHint": {
+    "message": "Açıksa her sayfada görünür; istemediğiniz siteyi aşağıdan kapatabilirsiniz. Kapalıysa sadece ana sayfada ve seçtiğiniz sayfalarda.",
+    "description": ""
+  },
   "iconsOnSite": {
     "message": "Bu sitede arama ikonları",
     "description": ""
@@ -152,7 +160,7 @@
     "description": ""
   },
   "modeSelectedHint": {
-    "message": "İkonlar sadece listedeki sayfalarda görünür. Varsayılan: ana sayfa.",
+    "message": "İkonlar sadece listedeki sayfalarda görünür.",
     "description": ""
   },
   "modeAll": {

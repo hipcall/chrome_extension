@@ -143,6 +143,14 @@
     "message": "Si désactivé, le numéro est seulement saisi dans le clavier et c'est vous qui lancez l'appel.",
     "description": ""
   },
+  "iconsEverywhere": {
+    "message": "Afficher les icônes sur tous les sites",
+    "description": ""
+  },
+  "iconsEverywhereHint": {
+    "message": "Si activé, les icônes apparaissent sur chaque page ; désactivez un site ci-dessous. Si désactivé, uniquement sur les pages d'accueil et les pages choisies.",
+    "description": ""
+  },
   "iconsOnSite": {
     "message": "Icônes d'appel sur ce site",
     "description": ""
@@ -152,7 +160,7 @@
     "description": ""
   },
   "modeSelectedHint": {
-    "message": "Les icônes n'apparaissent que sur les pages listées. Par défaut : page d'accueil.",
+    "message": "Les icônes n'apparaissent que sur les pages listées.",
     "description": ""
   },
   "modeAll": {

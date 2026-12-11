@@ -389,6 +389,17 @@ async function initGeneralSettings() {
   $('autoDial').addEventListener('change', () => {
     HC_CONFIG.setSettings({ autoDial: $('autoDial').checked });
   });
+
+  // Icons on all sites: changes the default of sites without their own rule.
+  $('iconsEverywhere').checked = settings.iconsEverywhere;
+  $('iconsEverywhere').addEventListener('change', async () => {
+    await HC_CONFIG.setSettings({ iconsEverywhere: $('iconsEverywhere').checked });
+    if (rule && pageUrl) {
+      rule = await HC_SITE_RULES.getRule(pageUrl.hostname);
+      markMode(rule.mode);
+      renderSiteSettings();
+    }
+  });
 }
 
 /* ==================================================================== */

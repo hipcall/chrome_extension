@@ -90,6 +90,7 @@ var HC_CONFIG = (() => {
   const DEFAULTS = {
     region: null,   // resolved on first run by defaultRegion()
     autoDial: true,  // press the call button after the number is entered
+    iconsEverywhere: false, // call icons on every page of every site (otherwise: home pages / chosen pages)
     language: 'auto' // 'auto' (browser language, English fallback) or a code from HC_I18N.SUPPORTED
   };
 
@@ -103,7 +104,7 @@ var HC_CONFIG = (() => {
   }
 
   async function getSettings() {
-    const stored = await chrome.storage.sync.get(['region', 'autoDial', 'language']);
+    const stored = await chrome.storage.sync.get(['region', 'autoDial', 'iconsEverywhere', 'language']);
     const settings = { ...DEFAULTS, ...stored };
     if (!REGIONS[settings.region]) settings.region = defaultRegion();
     return settings;

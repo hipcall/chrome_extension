@@ -143,6 +143,14 @@
     "message": "Si está desactivado, el número solo se escribe en el teclado y tú inicias la llamada.",
     "description": ""
   },
+  "iconsEverywhere": {
+    "message": "Mostrar iconos en todos los sitios",
+    "description": ""
+  },
+  "iconsEverywhereHint": {
+    "message": "Si está activado, los iconos aparecen en todas las páginas; desactiva un sitio abajo. Si está desactivado, solo en las páginas de inicio y en las que elijas.",
+    "description": ""
+  },
   "iconsOnSite": {
     "message": "Iconos de llamada en este sitio",
     "description": ""
@@ -152,7 +160,7 @@
     "description": ""
   },
   "modeSelectedHint": {
-    "message": "Los iconos solo aparecen en las páginas de la lista. Por defecto: página de inicio.",
+    "message": "Los iconos solo aparecen en las páginas de la lista.",
     "description": ""
   },
   "modeAll": {

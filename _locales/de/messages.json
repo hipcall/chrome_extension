@@ -143,6 +143,14 @@
     "message": "Wenn deaktiviert, wird die Nummer nur in das Wählfeld eingegeben und Sie starten den Anruf selbst.",
     "description": ""
   },
+  "iconsEverywhere": {
+    "message": "Symbole auf allen Websites anzeigen",
+    "description": ""
+  },
+  "iconsEverywhereHint": {
+    "message": "Wenn aktiviert, erscheinen Symbole auf jeder Seite; einzelne Websites können Sie unten ausschalten. Wenn deaktiviert, nur auf Startseiten und den von Ihnen gewählten Seiten.",
+    "description": ""
+  },
   "iconsOnSite": {
     "message": "Anrufsymbole auf dieser Website",
     "description": ""
@@ -152,7 +160,7 @@
     "description": ""
   },
   "modeSelectedHint": {
-    "message": "Symbole erscheinen nur auf den aufgeführten Seiten. Standard: Startseite.",
+    "message": "Symbole erscheinen nur auf den aufgeführten Seiten.",
     "description": ""
   },
   "modeAll": {

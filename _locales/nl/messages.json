@@ -143,6 +143,14 @@
     "message": "Als dit uit staat, wordt het nummer alleen in het kiesscherm ingevoerd en start je de oproep zelf.",
     "description": ""
   },
+  "iconsEverywhere": {
+    "message": "Pictogrammen op alle sites tonen",
+    "description": ""
+  },
+  "iconsEverywhereHint": {
+    "message": "Als dit aan staat, verschijnen pictogrammen op elke pagina; zet een site hieronder uit. Als dit uit staat, alleen op startpagina's en de pagina's die je kiest.",
+    "description": ""
+  },
   "iconsOnSite": {
     "message": "Belpictogrammen op deze site",
     "description": ""
@@ -152,7 +160,7 @@
     "description": ""
   },
   "modeSelectedHint": {
-    "message": "Pictogrammen verschijnen alleen op de vermelde pagina's. Standaard: startpagina.",
+    "message": "Pictogrammen verschijnen alleen op de vermelde pagina's.",
     "description": ""
   },
   "modeAll": {

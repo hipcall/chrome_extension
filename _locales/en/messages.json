@@ -143,6 +143,14 @@
     "message": "When off, the number is only typed into the dial pad and you start the call.",
     "description": ""
   },
+  "iconsEverywhere": {
+    "message": "Show icons on all sites",
+    "description": ""
+  },
+  "iconsEverywhereHint": {
+    "message": "When on, icons appear on every page; turn a site off below. When off, only on home pages and the pages you choose.",
+    "description": ""
+  },
   "iconsOnSite": {
     "message": "Call icons on this site",
     "description": ""
@@ -152,7 +160,7 @@
     "description": ""
   },
   "modeSelectedHint": {
-    "message": "Icons appear only on the listed pages. Default: home page.",
+    "message": "Icons appear only on the listed pages.",
     "description": ""
   },
   "modeAll": {
