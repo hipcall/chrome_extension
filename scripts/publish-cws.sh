@@ -23,9 +23,15 @@ ITEM="publishers/$CWS_PUBLISHER_ID/items/$CWS_ITEM_ID"
 summary() { [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "$*" >> "$GITHUB_STEP_SUMMARY"; echo "$*"; }
 
 call() { # call <method> <url> [curl args...]
-  local method="$1" url="$2"
+  local method="$1" url="$2" out
   shift 2
-  curl -sS --fail-with-body -X "$method" -H "Authorization: Bearer $CWS_ACCESS_TOKEN" "$@" "$url"
+  # Callers capture the output, and `set -e` would end the script before they
+  # print it: show the store's error answer here (it never contains the token).
+  if ! out="$(curl -sS --fail-with-body -X "$method" -H "Authorization: Bearer $CWS_ACCESS_TOKEN" "$@" "$url")"; then
+    echo "::error::$method ${url#"$API"} failed: $(jq -c '.error // .' <<<"$out" 2>/dev/null || printf '%s' "$out")" >&2
+    return 1
+  fi
+  printf '%s' "$out"
 }
 
 fetch_status() { call GET "$API/v2/$ITEM:fetchStatus"; }
