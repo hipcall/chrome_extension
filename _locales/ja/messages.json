@@ -143,6 +143,14 @@
     "message": "オフの場合は、番号がダイヤルパッドに入力されるだけで、発信はご自身で行います。",
     "description": ""
   },
+  "iconsEverywhere": {
+    "message": "すべてのサイトにアイコンを表示する",
+    "description": ""
+  },
+  "iconsEverywhereHint": {
+    "message": "オンの場合は、すべてのページにアイコンを表示します。下でサイトごとにオフにできます。オフの場合は、オンにしたページにだけ表示します。",
+    "description": ""
+  },
   "iconsOnSite": {
     "message": "このサイトの発信アイコン",
     "description": ""
@@ -152,7 +160,7 @@
     "description": ""
   },
   "modeSelectedHint": {
-    "message": "一覧のページにだけアイコンを表示します。既定はトップページです。",
+    "message": "一覧のページにだけアイコンを表示します。",
     "description": ""
   },
   "modeAll": {
