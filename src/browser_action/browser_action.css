@@ -545,3 +545,16 @@ label.set-row { cursor: pointer; }
 /* Region locked while signed in */
 .select-wrap.locked select { cursor: not-allowed; opacity: .6; background-color: var(--bg-soft, #f3f5f8); }
 .select-wrap.locked::after { opacity: .35; }
+
+/* Version line at the bottom of the settings */
+.app-version { margin: 6px 0 2px; text-align: center; font-size: 11.5px; color: var(--muted, #8a94a6); }
+
+/* LinkedIn company page: "About" essentials */
+.li-about { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line, #e6e9ef); }
+.li-about h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #8a94a6); }
+.li-overview { margin: 0 0 8px; font-size: 12.5px; line-height: 1.45; cursor: pointer; white-space: pre-line; }
+.li-overview.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.li-about .li-row { align-items: center; }
+.li-about .li-row .round { margin-left: auto; }
+.li-search { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.li-search svg { width: 14px; height: 14px; }

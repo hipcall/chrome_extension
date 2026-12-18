@@ -16,6 +16,7 @@ const $ = (id) => document.getElementById(id);
 const t = (key, subs) => HC_I18N.t(key, subs);
 
 const ICON = {
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15zm5.3-2.2L21 21"/></svg>',
   phone: '<svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>',
   mail: '<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v.5l8 5 8-5V6H4zm16 2.85-7.47 4.67a1 1 0 0 1-1.06 0L4 8.85V18h16V8.85z"/></svg>',
   copy: '<svg viewBox="0 0 24 24"><path d="M16 1H6a2 2 0 0 0-2 2v12h2V3h10V1zm3 4H10a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16h-9V7h9v14z"/></svg>',
@@ -68,12 +69,11 @@ async function init() {
     if (v) callNumber(v);
   });
 
-  const { deepScan = true } = await chrome.storage.local.get('deepScan');
-  $('deep').checked = deepScan;
-  $('deep').addEventListener('change', () => {
-    chrome.storage.local.set({ deepScan: $('deep').checked });
-    if ($('deep').checked) scan();
-  });
+  // The "also scan contact / about pages" option was removed: only the open page is scanned.
+  chrome.storage.local.remove('deepScan').catch(() => {});
+
+  // Version at the bottom of the settings.
+  $('appVersion').textContent = `${t('extName')} · ${t('versionLabel', [chrome.runtime.getManifest().version])}`;
 
   initGeneralSettings();
   initSiteSettings();
@@ -175,18 +175,10 @@ async function scan() {
   setStatus(t('scanning'));
   try {
     // 1) Fast pass: the open page (+ iframes) → show right away.
-    let result = await runScan(false);
+    const result = await runScan(false);
     if (id !== scanId) return;
     render(result);
     if (id === 1) { restoreFind(); restoreDraft(); }
-
-    // 2) Deep pass: contact / about pages as well.
-    if ($('deep').checked) {
-      setStatus(t('scanningContactPages'));
-      result = await runScan(true);
-      if (id !== scanId) return;
-      render(result);
-    }
 
     setStatus(result.phones.length || result.emails.length ? '' : t('nothingFound'));
   } catch (err) {
@@ -1924,9 +1916,9 @@ async function saveCompany() {
 // person or company on screen: its contact info, its company, and whether
 // Hipcall already knows them.
 
-// The company-page view is switched off for now (company pages get the normal
-// Discover view); set to true to bring it back — the code below is kept.
-const LINKEDIN_COMPANY_VIEW = false;
+// Company pages: only the "About" essentials (overview, website, phone) and
+// the Hipcall search. false = company pages get the normal Discover view.
+const LINKEDIN_COMPANY_VIEW = true;
 
 function linkedinKind(u) {
   if (!u || !/(^|\.)linkedin\.com$/i.test(u.hostname)) return null;
@@ -2196,12 +2188,13 @@ async function collectLinkedIn(opts) {
   const site = [...top.querySelectorAll('a[href]')].map((a) => unwrap(a.href)).find((h) => h && isExternal(h));
   if (site) out.website = site;
 
-  // Overview / About text
-  const about = [...main.querySelectorAll('section')].find((s) => /^(Genel Bakış|Overview|Hakkında|About)(\s|$)/i.test(txt(s.querySelector('h2'))));
-  if (about) {
-    const p = [...about.querySelectorAll('p')].map(txt).sort((a, b) => b.length - a.length)[0];
-    if (p) out.description = p;
-  }
+  // Overview / About text (the longest paragraph of the "Overview" section)
+  const overviewOf = (root) => {
+    const sec = [...root.querySelectorAll('section')].find((s) => /^(Genel Bakış|Genel bakış|Overview|Hakkında|About)(\s|$)/i.test(clean(s.querySelector('h2') ? s.querySelector('h2').textContent : '')));
+    if (!sec) return '';
+    return [...sec.querySelectorAll('p')].map((x) => clean(x.textContent)).sort((a, b) => b.length - a.length)[0] || '';
+  };
+  out.description = overviewOf(main);
 
   // About tab details (dt/dd), present on /about/
   const readDl = (root) => {
@@ -2225,7 +2218,7 @@ async function collectLinkedIn(opts) {
   let info = readDl(main);
 
   // Not on /about/: load it in the background (same session, nothing shown).
-  if (!info.website || !info.phone) {
+  if (!info.website || !info.phone || !out.description) {
     try {
       const html = await Promise.race([
         fetch(`/${m[1]}/${m[2]}/about/`, { credentials: 'include' }).then((r) => (r.ok ? r.text() : '')),
@@ -2243,6 +2236,10 @@ async function collectLinkedIn(opts) {
         if (!more.employees) {
           const sc = raw.match(/"staffCountRange"\s*:\s*\{[^{}]*?"start"\s*:\s*(\d+)(?:\s*,\s*"end"\s*:\s*(\d+))?/);
           if (sc) more.employees = sc[2] ? `${sc[1]}-${sc[2]}` : `${sc[1]}+`;
+        }
+        if (!out.description) {
+          out.description = overviewOf(doc)
+            || grab(/"description"\s*:\s*"((?:[^"\\]|\\.){20,3000})"/).replace(/\\n/g, ' ').replace(/\\"/g, '"');
         }
         info = { ...more, ...info };
       }
@@ -2299,7 +2296,6 @@ async function runCollect(openContact) {
 async function scanLinkedin(opts = {}) {
   const kind = linkedinKind(pageUrl);
   $('genericResults').hidden = true;
-  $('deepOpt').hidden = true;
   const area = $('linkedinArea');
   area.hidden = false;
   $('rescan').disabled = true;
@@ -2405,7 +2401,8 @@ function renderLinkedin() {
   const av = el('div', 'avatar' + (d.kind === 'company' ? ' square' : ''), initials(d.name));
   const who = el('div', 'who');
   who.appendChild(el('b', '', d.name));
-  const sub = d.kind === 'person' ? d.headline : d.tagline;
+  // Company: the tagline only when there is no overview (it is usually its first sentence).
+  const sub = d.kind === 'person' ? d.headline : (d.description ? '' : d.tagline);
   if (sub) who.appendChild(el('small', '', sub));
   head.append(av, who);
   card.appendChild(head);
@@ -2417,11 +2414,37 @@ function renderLinkedin() {
       card.appendChild(row);
     }
   } else {
-    const chips = el('div', 'tags li-chips');
-    [d.industry, d.location, d.employees, d.followers, d.founded && t('liFounded', [d.founded])].filter(Boolean)
-      .forEach((c) => chips.appendChild(el('span', 'tag gray', c)));
-    if (chips.children.length) card.appendChild(chips);
-    if (d.website) card.appendChild(infoRow(ICON.web, d.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), d.website));
+    // Only the "About" essentials: overview, website, phone.
+    const aboutBox = el('div', 'li-about');
+    aboutBox.appendChild(el('h3', '', t('liAbout')));
+    if (d.description) {
+      const ov = el('p', 'li-overview clamp', d.description);
+      ov.title = t('liShowMore');
+      ov.addEventListener('click', () => ov.classList.toggle('clamp'));
+      aboutBox.appendChild(ov);
+    }
+    const site = d.website && safeHttpUrl(d.website);
+    if (site) aboutBox.appendChild(infoRow(ICON.web, site.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), site));
+    if (d.phone) {
+      const row = infoRow(ICON.phone, d.phone);
+      const call = el('button', 'round');
+      call.type = 'button';
+      call.title = t('callWithHipcall', [d.phone]);
+      call.setAttribute('aria-label', call.title);
+      call.innerHTML = ICON.phone;
+      call.addEventListener('click', () => callNumber(d.phone));
+      row.appendChild(call);
+      aboutBox.appendChild(row);
+    }
+    if (!d.description && !site && !d.phone) aboutBox.appendChild(el('p', 'muted', t('liNoCompanyAbout')));
+    card.appendChild(aboutBox);
+    area.appendChild(card);
+
+    const hcBox = el('div', 'card li-hipcall');
+    hcBox.id = 'liHipcall';
+    area.appendChild(hcBox);
+    renderLinkedinHipcall();
+    return;
   }
 
   /* --- contact details --- */
@@ -2525,7 +2548,16 @@ function renderLinkedinHipcall() {
   ht.appendChild(el('b', '', t('liInHipcall')));
   ht.appendChild(el('small', '', d.kind === 'person' ? t('liPersonHint') : t('liCompanyHint')));
   h.appendChild(ht);
-  if (account.signedIn) {
+  if (account.signedIn && d.kind === 'company') {
+    const search = el('button', 'soft li-search');
+    search.type = 'button';
+    search.id = 'liSearchHipcall';
+    search.innerHTML = ICON.search;
+    search.append(t('liSearchInHipcall'));
+    search.disabled = !!(linkedinHipcall && linkedinHipcall.loading);
+    search.addEventListener('click', lookupLinkedin);
+    h.appendChild(search);
+  } else if (account.signedIn) {
     const again = el('button', 'ghost');
     again.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>';
     again.title = t('refresh');
@@ -2591,9 +2623,11 @@ function renderLinkedinHipcall() {
     }
     // Already in Hipcall → nothing to add.
     if (!r.companies.length) {
-      const add = el('button', 'primary wide', t('addCompany'));
+      const add = el('button', 'primary wide');
       add.type = 'button';
       add.id = 'addCompanyBtn';
+      if (ADD_COMPANY_IN_PORTAL) { add.innerHTML = ICON.open; add.append(' '); add.title = t('addCompanyPortalHint'); }
+      add.append(t('addCompany'));
       add.addEventListener('click', ADD_COMPANY_IN_PORTAL ? addCompany : openCompanyFromLinkedin);
       wrap.appendChild(add);
     }

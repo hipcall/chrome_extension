@@ -35,10 +35,6 @@
     "message": "Opnieuw scannen",
     "description": ""
   },
-  "scanContactPages": {
-    "message": "Ook contact- / over-ons-pagina's scannen",
-    "description": ""
-  },
   "phones": {
     "message": "Gevonden telefoonnummers",
     "description": ""
@@ -85,10 +81,6 @@
   },
   "scanning": {
     "message": "Bezig met scannen...",
-    "description": ""
-  },
-  "scanningContactPages": {
-    "message": "Contactpagina's scannen...",
     "description": ""
   },
   "nothingFound": {
@@ -818,6 +810,32 @@
   },
   "regionLocked": {
     "message": "Meld je eerst af om de regio te wijzigen.",
+    "description": ""
+  },
+  "versionLabel": {
+    "message": "Versie $VERSION$",
+    "description": "Version shown at the bottom of the settings",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "2.2.1"
+      }
+    }
+  },
+  "liAbout": {
+    "message": "Over",
+    "description": ""
+  },
+  "liShowMore": {
+    "message": "Klik om alles te tonen",
+    "description": ""
+  },
+  "liNoCompanyAbout": {
+    "message": "Geen gegevens onder „Over“ op de bedrijfspagina.",
+    "description": ""
+  },
+  "liSearchInHipcall": {
+    "message": "Zoeken in Hipcall",
     "description": ""
   }
 }

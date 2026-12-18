@@ -35,10 +35,6 @@
     "message": "Erneut scannen",
     "description": ""
   },
-  "scanContactPages": {
-    "message": "Auch Kontakt- / Über-uns-Seiten scannen",
-    "description": ""
-  },
   "phones": {
     "message": "Gefundene Telefonnummern",
     "description": ""
@@ -85,10 +81,6 @@
   },
   "scanning": {
     "message": "Wird gescannt...",
-    "description": ""
-  },
-  "scanningContactPages": {
-    "message": "Kontaktseiten werden gescannt...",
     "description": ""
   },
   "nothingFound": {
@@ -818,6 +810,32 @@
   },
   "regionLocked": {
     "message": "Melden Sie sich zuerst ab, um die Region zu ändern.",
+    "description": ""
+  },
+  "versionLabel": {
+    "message": "Version $VERSION$",
+    "description": "Version shown at the bottom of the settings",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "2.2.1"
+      }
+    }
+  },
+  "liAbout": {
+    "message": "Über uns",
+    "description": ""
+  },
+  "liShowMore": {
+    "message": "Zum Anzeigen klicken",
+    "description": ""
+  },
+  "liNoCompanyAbout": {
+    "message": "Keine Angaben unter „Über uns“ auf der Unternehmensseite.",
+    "description": ""
+  },
+  "liSearchInHipcall": {
+    "message": "In Hipcall suchen",
     "description": ""
   }
 }
