@@ -837,5 +837,63 @@
   "liSearchInHipcall": {
     "message": "Cerca in Hipcall",
     "description": ""
+  },
+  "updateTitle": {
+    "message": "Nuova versione disponibile",
+    "description": "New-version notice in the settings"
+  },
+  "updateVersions": {
+    "message": "Installata: $CURRENT$ → Nuova: $NEW$",
+    "description": "New-version notice in the settings",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "2.3.0"
+      },
+      "new": {
+        "content": "$2",
+        "example": "2.4.0"
+      }
+    }
+  },
+  "updateButton": {
+    "message": "Aggiorna",
+    "description": "New-version notice in the settings"
+  },
+  "updateWorking": {
+    "message": "Aggiornamento…",
+    "description": "New-version notice in the settings"
+  },
+  "updateReadyText": {
+    "message": "La nuova versione è stata scaricata. Premi Aggiorna per installarla.",
+    "description": "New-version notice in the settings"
+  },
+  "updateReloading": {
+    "message": "Riavvio dell’estensione con la nuova versione…",
+    "description": "New-version notice in the settings"
+  },
+  "updateDownloading": {
+    "message": "Download della nuova versione; al termine l’estensione si riavvia da sola.",
+    "description": "New-version notice in the settings"
+  },
+  "updateNoUpdate": {
+    "message": "La nuova versione non ti è ancora arrivata dal Chrome Web Store. Riprova tra qualche ora.",
+    "description": "New-version notice in the settings"
+  },
+  "updateThrottled": {
+    "message": "Chrome non consente un altro controllo degli aggiornamenti in questo momento. Aggiorna dalla pagina dell’estensione o riavvia Chrome.",
+    "description": "New-version notice in the settings"
+  },
+  "updateError": {
+    "message": "Non è stato possibile avviare l’aggiornamento automaticamente. Aggiorna dalla pagina dell’estensione o riavvia Chrome.",
+    "description": "New-version notice in the settings"
+  },
+  "updateSlow": {
+    "message": "L’aggiornamento richiede più tempo del previsto. Aggiorna dalla pagina dell’estensione o riavvia Chrome.",
+    "description": "New-version notice in the settings"
+  },
+  "updateOpenPage": {
+    "message": "Apri pagina estensione",
+    "description": "New-version notice in the settings"
   }
 }

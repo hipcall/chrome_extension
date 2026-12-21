@@ -156,5 +156,16 @@ var HC_CONFIG = (() => {
     return /(^|\.)hipcall\.com(\.tr)?$/i.test(String(hostname || ''));
   }
 
-  return { REGIONS, REGION_ORDER, SERVERS, OAUTH, ALL_PATTERNS, POPUP_WINDOW, IS_DEV, defaultRegion, getSettings, setSettings, region, isWebphoneUrl, isHipcallSite };
+  /**
+   * New-version notice (js/version_check.js): HTTPS address of a JSON file
+   * with the version that is live in the Chrome Web Store, e.g.
+   *   { "version": "2.4.0" }
+   * Empty = the check is off (no request, no notice).
+   * TODO: put the real address here once Hipcall publishes it. host_permissions
+   * already allow every https site; if they are ever narrowed, add this
+   * address's domain to "host_permissions" in manifest.json.
+   */
+  const VERSION_CHECK_URL = '';
+
+  return { REGIONS, REGION_ORDER, SERVERS, OAUTH, ALL_PATTERNS, POPUP_WINDOW, IS_DEV, VERSION_CHECK_URL, defaultRegion, getSettings, setSettings, region, isWebphoneUrl, isHipcallSite };
 })();

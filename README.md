@@ -61,6 +61,7 @@ Full walkthrough with code references on both sides: [docs/APP_LINKS.md](docs/AP
 | `service_worker.js` | Web phone window, click-to-call: hands `/dial` links to the desktop |
 | `js/oauth_clients.js` | OAuth client ids (generated, git-ignored; see `js/oauth_clients.example.js`) |
 | `js/config.js` | Account regions → web phone / API servers, OAuth client, user settings |
+| `js/version_check.js` | New-version notice and the Update button (service worker + popup) |
 | `js/auth.js` | Sign-in with Hipcall (OAuth 2.1 + PKCE), tokens, authenticated API calls |
 | `js/crm.js` | Find, LinkedIn lookup, add company, custom fields, activities |
 | `js/phone.js` | Phone number detection and normalization per region (shared by content script and popup) |
@@ -82,6 +83,18 @@ Full walkthrough with code references on both sides: [docs/APP_LINKS.md](docs/AP
    `fvm flutter run -d web-server --web-port=19823` (desktop repo, DEVELOPMENT.md). Web Store installs never show it.
 4. OAuth: sign-in uses `chrome.identity.launchWebAuthFlow`. The redirect address is `https://<extension-id>.chromiumapp.org/tr` (use.hipcall.com.tr) or `/global` (use.hipcall.com); it must be registered for the client. `manifest.json` carries the Web Store item's public `key`, so an unpacked build gets the same id (`loeoapeffpblcmdicchlekiajcbfmpnm`) and the registered addresses work while developing; `scripts/package.sh` removes `key` from the release ZIP. Remove the Web Store copy while testing — two extensions cannot share an id.
 5. `scripts/package.sh` checks the JSON files and builds `dist/hipcall-webphone-<version>.zip` (needs `jq`).
+
+### New-version notice
+
+`HC_CONFIG.VERSION_CHECK_URL` (`js/config.js`) is the address of a JSON file with the version that is live in the Chrome Web Store: `{ "version": "2.4.0" }`. Empty (as now) = off: no request, no notice. The service worker reads it at most every 8 hours (`chrome.alarms`, cached in `chrome.storage.local`); errors, timeouts and invalid JSON are silent. When it is newer than the installed version, or Chrome already downloaded an update (`chrome.runtime.onUpdateAvailable`), *Settings* shows a notice with an **Update** button (reload / `requestUpdateCheck()` / fallback to `chrome://extensions/?id=…`).
+
+Local test (unpacked only), in the service worker console (`chrome://extensions` → *service worker*):
+
+```js
+hcVersionTest('9.9.9')                      // newer version → notice
+hcVersionTest('9.9.9', 'throttled')         // Update → fallback (also 'no_update', 'update_available', 'ready', 'error')
+hcVersionTest()                             // back to normal
+```
 
 ## Release
 

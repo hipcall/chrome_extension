@@ -100,6 +100,20 @@
       <h1 id="settingsTitle" data-i18n="tabSettings"></h1>
     </div>
     <div class="sheet-body settings">
+      <!-- New version (js/version_check.js); filled by renderUpdateBox() -->
+      <div class="update-box" id="updateBox" role="status" aria-live="polite" hidden>
+        <span class="update-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg></span>
+        <div class="update-main">
+          <b data-i18n="updateTitle"></b>
+          <small id="updateText"></small>
+          <small class="update-note" id="updateNote" hidden></small>
+        </div>
+        <div class="update-actions">
+          <button class="update-btn" id="updateBtn" type="button" data-i18n="updateButton"></button>
+          <button class="update-link" id="updatePageBtn" type="button" data-i18n="updateOpenPage" hidden></button>
+        </div>
+      </div>
+
       <!-- Account: who is signed in, and which Hipcall server (region) -->
       <section class="set-group">
         <h2 data-i18n="accountTitle"></h2>
@@ -257,6 +271,7 @@
   <script src="../../js/config.js"></script>
   <script src="../../js/i18n.js"></script>
   <script src="../../js/site_rules.js"></script>
+  <script src="../../js/version_check.js"></script>
   <script src="browser_action.js"></script>
 </body>
 </html>

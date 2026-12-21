@@ -55,7 +55,8 @@
     "tabs",
     "storage",
     "scripting",
-    "identity"
+    "identity",
+    "alarms"
   ],
   "host_permissions": [
     "http://*/*",

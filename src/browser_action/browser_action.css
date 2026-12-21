@@ -558,3 +558,48 @@ label.set-row { cursor: pointer; }
 .li-about .li-row .round { margin-left: auto; }
 .li-search { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .li-search svg { width: 14px; height: 14px; }
+
+/* ------------------------------------------------------------------ */
+/* New version notice (top of the settings)                            */
+/* Brand hex codes in one place: change these four (+ button text).    */
+/* ------------------------------------------------------------------ */
+:root {
+  --hc-warning-bg: #FFF7E8;
+  --hc-warning-border: var(--secondary-600, #FCBA4C);
+  --hc-warning-text: #6B4300;
+  --hc-warning-btn: #8A5A00;
+  --hc-warning-btn-text: #FFFFFF;
+}
+.update-box {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin: 0 0 16px; padding: 10px 12px;
+  background: var(--hc-warning-bg); border: 1px solid var(--hc-warning-border);
+  border-radius: var(--radius, 12px); color: var(--hc-warning-text);
+}
+.update-box[hidden] { display: none; }
+.update-ico { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; }
+.update-ico svg { width: 100%; height: 100%; fill: var(--hc-warning-border); }
+.update-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.update-main b { font-size: 13px; line-height: 1.3; }
+.update-main small { font-size: 12px; line-height: 1.4; color: var(--hc-warning-text); }
+.update-note { margin-top: 4px; }
+.update-note[hidden] { display: none; }
+.update-actions { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.update-btn {
+  padding: 6px 12px; border-radius: 8px; white-space: nowrap;
+  background: var(--hc-warning-btn); color: var(--hc-warning-btn-text);
+  font-weight: 600; font-size: 12.5px;
+}
+.update-btn:hover:not(:disabled) { filter: brightness(1.1); }
+.update-btn:disabled { opacity: .7; cursor: progress; }
+.update-link {
+  padding: 0; background: none; color: var(--hc-warning-text);
+  font-size: 11.5px; text-decoration: underline; white-space: nowrap;
+}
+.update-link[hidden] { display: none; }
+/* Small dot on the gear when a new version is waiting */
+#openSettings { position: relative; }
+#openSettings.has-update::after {
+  content: ''; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--hc-warning-border); box-shadow: 0 0 0 2px #fff;
+}

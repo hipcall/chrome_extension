@@ -837,5 +837,63 @@
   "liSearchInHipcall": {
     "message": "Hipcall'da ara",
     "description": ""
+  },
+  "updateTitle": {
+    "message": "Yeni sürüm var",
+    "description": "New-version notice in the settings"
+  },
+  "updateVersions": {
+    "message": "Kullandığınız: $CURRENT$ → Yeni: $NEW$",
+    "description": "New-version notice in the settings",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "2.3.0"
+      },
+      "new": {
+        "content": "$2",
+        "example": "2.4.0"
+      }
+    }
+  },
+  "updateButton": {
+    "message": "Güncelle",
+    "description": "New-version notice in the settings"
+  },
+  "updateWorking": {
+    "message": "Güncelleniyor…",
+    "description": "New-version notice in the settings"
+  },
+  "updateReadyText": {
+    "message": "Yeni sürüm indirildi. Yüklemek için Güncelle'ye basın.",
+    "description": "New-version notice in the settings"
+  },
+  "updateReloading": {
+    "message": "Eklenti yeni sürümle yeniden başlatılıyor…",
+    "description": "New-version notice in the settings"
+  },
+  "updateDownloading": {
+    "message": "Yeni sürüm indiriliyor; bitince eklenti kendiliğinden yeniden başlar.",
+    "description": "New-version notice in the settings"
+  },
+  "updateNoUpdate": {
+    "message": "Yeni sürüm Chrome Web Store'dan henüz size ulaşmadı. Birkaç saat sonra tekrar deneyin.",
+    "description": "New-version notice in the settings"
+  },
+  "updateThrottled": {
+    "message": "Chrome şu an yeni güncelleme kontrolüne izin vermiyor. Eklenti sayfasından güncelleyebilir veya Chrome'u yeniden başlatabilirsiniz.",
+    "description": "New-version notice in the settings"
+  },
+  "updateError": {
+    "message": "Güncelleme otomatik başlatılamadı. Eklenti sayfasından güncelleyebilir veya Chrome'u yeniden başlatabilirsiniz.",
+    "description": "New-version notice in the settings"
+  },
+  "updateSlow": {
+    "message": "Güncelleme beklenenden uzun sürüyor. Eklenti sayfasından güncelleyebilir veya Chrome'u yeniden başlatabilirsiniz.",
+    "description": "New-version notice in the settings"
+  },
+  "updateOpenPage": {
+    "message": "Eklenti sayfasını aç",
+    "description": "New-version notice in the settings"
   }
 }

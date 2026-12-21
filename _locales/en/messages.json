@@ -837,5 +837,63 @@
   "liSearchInHipcall": {
     "message": "Search in Hipcall",
     "description": ""
+  },
+  "updateTitle": {
+    "message": "New version available",
+    "description": "New-version notice in the settings"
+  },
+  "updateVersions": {
+    "message": "You have $CURRENT$ → New: $NEW$",
+    "description": "New-version notice in the settings",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "2.3.0"
+      },
+      "new": {
+        "content": "$2",
+        "example": "2.4.0"
+      }
+    }
+  },
+  "updateButton": {
+    "message": "Update",
+    "description": "New-version notice in the settings"
+  },
+  "updateWorking": {
+    "message": "Updating…",
+    "description": "New-version notice in the settings"
+  },
+  "updateReadyText": {
+    "message": "The new version has been downloaded. Press Update to install it.",
+    "description": "New-version notice in the settings"
+  },
+  "updateReloading": {
+    "message": "Restarting the extension with the new version…",
+    "description": "New-version notice in the settings"
+  },
+  "updateDownloading": {
+    "message": "Downloading the new version; the extension restarts by itself when done.",
+    "description": "New-version notice in the settings"
+  },
+  "updateNoUpdate": {
+    "message": "The new version has not reached you from the Chrome Web Store yet. Try again in a few hours.",
+    "description": "New-version notice in the settings"
+  },
+  "updateThrottled": {
+    "message": "Chrome is not allowing another update check right now. Update from the extension page or restart Chrome.",
+    "description": "New-version notice in the settings"
+  },
+  "updateError": {
+    "message": "The update could not be started automatically. Update from the extension page or restart Chrome.",
+    "description": "New-version notice in the settings"
+  },
+  "updateSlow": {
+    "message": "The update is taking longer than expected. Update from the extension page or restart Chrome.",
+    "description": "New-version notice in the settings"
+  },
+  "updateOpenPage": {
+    "message": "Open extension page",
+    "description": "New-version notice in the settings"
   }
 }
