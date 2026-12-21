@@ -195,6 +195,9 @@ const HC_VERSION = (() => {
     }
   }
 
+  /** chrome.alarms needs the "alarms" permission; without it (e.g. an old manifest) the check runs on start only. */
+  const alarms = () => (typeof chrome !== 'undefined' && chrome.alarms) || null;
+
   async function onUpdateAvailable(details) {
     const version = details && details.version;
     await set({ [READY_KEY]: { version, at: Date.now() } });
@@ -204,7 +207,7 @@ const HC_VERSION = (() => {
       return;
     }
     // Not asked for: apply it once nothing of ours is open (as Chrome does by itself).
-    chrome.alarms.create(APPLY_ALARM, { delayInMinutes: 1 });
+    if (alarms()) alarms().create(APPLY_ALARM, { delayInMinutes: 1 });
   }
 
   async function onAlarm(alarm) {
@@ -212,7 +215,7 @@ const HC_VERSION = (() => {
     if (alarm.name === APPLY_ALARM) {
       const st = await status();
       if (!st.ready || st.test) return;
-      if (await pagesOpen()) chrome.alarms.create(APPLY_ALARM, { delayInMinutes: 5 });
+      if (await pagesOpen()) alarms().create(APPLY_ALARM, { delayInMinutes: 5 });
       else chrome.runtime.reload();
     }
   }
@@ -223,8 +226,9 @@ const HC_VERSION = (() => {
     if (ready && !isNewer(ready.version, installed())) {
       await chrome.storage.local.remove([READY_KEY, WANTED_KEY]).catch(() => {});
     }
-    const alarm = await chrome.alarms.get(CHECK_ALARM).catch(() => null);
-    if (!alarm) chrome.alarms.create(CHECK_ALARM, { delayInMinutes: 1, periodInMinutes: CHECK_EVERY_MS / 60000 });
+    if (!alarms()) { check(); return; }
+    const alarm = await alarms().get(CHECK_ALARM).catch(() => null);
+    if (!alarm) alarms().create(CHECK_ALARM, { delayInMinutes: 1, periodInMinutes: CHECK_EVERY_MS / 60000 });
   }
 
   /** Local test helper (service worker console). */

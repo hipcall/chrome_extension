@@ -35,9 +35,14 @@ importScripts('js/config.js', 'js/i18n.js', 'js/phone.js', 'js/auth.js', 'js/crm
 /* New version (js/version_check.js)                                   */
 /* ------------------------------------------------------------------ */
 
-chrome.runtime.onUpdateAvailable.addListener((details) => { HC_VERSION.onUpdateAvailable(details); });
-chrome.alarms.onAlarm.addListener((alarm) => { HC_VERSION.onAlarm(alarm); });
-HC_VERSION.start();
+// Never let the version notice stop the service worker (calls, sign-in, …).
+try {
+  chrome.runtime.onUpdateAvailable.addListener((details) => { HC_VERSION.onUpdateAvailable(details); });
+  if (chrome.alarms) chrome.alarms.onAlarm.addListener((alarm) => { HC_VERSION.onAlarm(alarm); });
+  HC_VERSION.start().catch(() => {});
+} catch (e) {
+  console.warn('[Hipcall] version check off:', e);
+}
 // Local test from this console, e.g. hcVersionTest('9.9.9', 'throttled') — see js/version_check.js.
 self.hcVersionTest = (remote, check) => HC_VERSION.test(remote, check);
 
