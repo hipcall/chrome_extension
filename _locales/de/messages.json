@@ -838,62 +838,12 @@
     "message": "In Hipcall suchen",
     "description": ""
   },
-  "updateTitle": {
-    "message": "Neue Version verfügbar",
+  "updateNotice": {
+    "message": "Eine neue Version ist verfügbar. Zum Aktualisieren klicken.",
     "description": "New-version notice in the settings"
   },
-  "updateVersions": {
-    "message": "Installiert: $CURRENT$ → Neu: $NEW$",
-    "description": "New-version notice in the settings",
-    "placeholders": {
-      "current": {
-        "content": "$1",
-        "example": "2.3.0"
-      },
-      "new": {
-        "content": "$2",
-        "example": "2.4.0"
-      }
-    }
-  },
-  "updateButton": {
-    "message": "Aktualisieren",
-    "description": "New-version notice in the settings"
-  },
-  "updateWorking": {
-    "message": "Wird aktualisiert…",
-    "description": "New-version notice in the settings"
-  },
-  "updateReadyText": {
-    "message": "Die neue Version ist heruntergeladen. Zum Installieren auf Aktualisieren klicken.",
-    "description": "New-version notice in the settings"
-  },
-  "updateReloading": {
-    "message": "Die Erweiterung startet mit der neuen Version neu…",
-    "description": "New-version notice in the settings"
-  },
-  "updateDownloading": {
-    "message": "Die neue Version wird geladen; danach startet die Erweiterung von selbst neu.",
-    "description": "New-version notice in the settings"
-  },
-  "updateNoUpdate": {
-    "message": "Die neue Version ist noch nicht aus dem Chrome Web Store bei Ihnen angekommen. Versuchen Sie es in ein paar Stunden erneut.",
-    "description": "New-version notice in the settings"
-  },
-  "updateThrottled": {
-    "message": "Chrome erlaubt gerade keine weitere Update-Prüfung. Aktualisieren Sie über die Erweiterungsseite oder starten Sie Chrome neu.",
-    "description": "New-version notice in the settings"
-  },
-  "updateError": {
-    "message": "Das Update konnte nicht automatisch gestartet werden. Aktualisieren Sie über die Erweiterungsseite oder starten Sie Chrome neu.",
-    "description": "New-version notice in the settings"
-  },
-  "updateSlow": {
-    "message": "Das Update dauert länger als erwartet. Aktualisieren Sie über die Erweiterungsseite oder starten Sie Chrome neu.",
-    "description": "New-version notice in the settings"
-  },
-  "updateOpenPage": {
-    "message": "Erweiterungsseite öffnen",
+  "updateFailed": {
+    "message": "Das Update konnte gerade nicht abgeschlossen werden. Bitte versuchen Sie es später erneut oder starten Sie den Browser neu.",
     "description": "New-version notice in the settings"
   }
 }

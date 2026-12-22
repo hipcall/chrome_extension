@@ -32,19 +32,16 @@ try {
 importScripts('js/config.js', 'js/i18n.js', 'js/phone.js', 'js/auth.js', 'js/crm.js', 'js/version_check.js');
 
 /* ------------------------------------------------------------------ */
-/* New version (js/version_check.js)                                   */
+/* New version (js/version_check.js): Chrome's own update events only  */
 /* ------------------------------------------------------------------ */
 
-// Never let the version notice stop the service worker (calls, sign-in, …).
-try {
-  chrome.runtime.onUpdateAvailable.addListener((details) => { HC_VERSION.onUpdateAvailable(details); });
-  if (chrome.alarms) chrome.alarms.onAlarm.addListener((alarm) => { HC_VERSION.onAlarm(alarm); });
-  HC_VERSION.start().catch(() => {});
-} catch (e) {
-  console.warn('[Hipcall] version check off:', e);
-}
-// Local test from this console, e.g. hcVersionTest('9.9.9', 'throttled') — see js/version_check.js.
-self.hcVersionTest = (remote, check) => HC_VERSION.test(remote, check);
+// Top level, so the event is not missed when the service worker wakes up for it.
+chrome.runtime.onUpdateAvailable.addListener((details) => { HC_VERSION.remember(details); });
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details.reason === 'install' || details.reason === 'update') HC_VERSION.clear();
+});
+// Installs a waiting update by itself once no popup is open (see js/version_check.js).
+if (chrome.alarms) chrome.alarms.onAlarm.addListener((alarm) => { HC_VERSION.onAlarm(alarm); });
 
 const t = (key, subs) => HC_I18N.t(key, subs);
 const log = (...a) => console.log('[Hipcall]', ...a);
@@ -178,7 +175,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   // (popup), never from content scripts running on websites.
   const fromExtensionPage = sender.id === chrome.runtime.id &&
     typeof sender.url === 'string' && sender.url.startsWith(chrome.runtime.getURL(''));
-  if (/^(auth|crm|version)/.test(request.type || '') && fromExtensionPage) {
+  if (/^(auth|crm)/.test(request.type || '') && fromExtensionPage) {
     const jobs = {
       authStatus: () => HC_AUTH.status(),
       authLogin: () => HC_AUTH.login(),
@@ -187,11 +184,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       crmActivities: () => HC_CRM.activities(request.data || {}),
       crmCreateCompany: () => HC_CRM.createCompany(request.data || {}),
       crmCompanyFields: () => HC_CRM.companyCustomFields(),
-      crmLinkedin: () => HC_CRM.linkedinLookup(request.data || {}),
-      // Popup asks for the notice; the (cached) remote check runs in the background.
-      versionStatus: () => { HC_VERSION.check(); return HC_VERSION.status(); },
-      versionUpdate: () => HC_VERSION.update(),
-      versionOpenPage: () => chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` }).then(() => true)
+      crmLinkedin: () => HC_CRM.linkedinLookup(request.data || {})
     };
     const job = jobs[request.type];
     if (!job) return false;

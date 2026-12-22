@@ -838,62 +838,12 @@
     "message": "Zoeken in Hipcall",
     "description": ""
   },
-  "updateTitle": {
-    "message": "Nieuwe versie beschikbaar",
+  "updateNotice": {
+    "message": "Er is een nieuwe versie beschikbaar. Klik om bij te werken.",
     "description": "New-version notice in the settings"
   },
-  "updateVersions": {
-    "message": "Geïnstalleerd: $CURRENT$ → Nieuw: $NEW$",
-    "description": "New-version notice in the settings",
-    "placeholders": {
-      "current": {
-        "content": "$1",
-        "example": "2.3.0"
-      },
-      "new": {
-        "content": "$2",
-        "example": "2.4.0"
-      }
-    }
-  },
-  "updateButton": {
-    "message": "Bijwerken",
-    "description": "New-version notice in the settings"
-  },
-  "updateWorking": {
-    "message": "Bijwerken…",
-    "description": "New-version notice in the settings"
-  },
-  "updateReadyText": {
-    "message": "De nieuwe versie is gedownload. Klik op Bijwerken om te installeren.",
-    "description": "New-version notice in the settings"
-  },
-  "updateReloading": {
-    "message": "De extensie start opnieuw met de nieuwe versie…",
-    "description": "New-version notice in the settings"
-  },
-  "updateDownloading": {
-    "message": "De nieuwe versie wordt gedownload; daarna start de extensie vanzelf opnieuw.",
-    "description": "New-version notice in the settings"
-  },
-  "updateNoUpdate": {
-    "message": "De nieuwe versie is nog niet bij je aangekomen via de Chrome Web Store. Probeer het over een paar uur opnieuw.",
-    "description": "New-version notice in the settings"
-  },
-  "updateThrottled": {
-    "message": "Chrome staat nu geen nieuwe updatecontrole toe. Werk bij via de extensiepagina of start Chrome opnieuw.",
-    "description": "New-version notice in the settings"
-  },
-  "updateError": {
-    "message": "De update kon niet automatisch starten. Werk bij via de extensiepagina of start Chrome opnieuw.",
-    "description": "New-version notice in the settings"
-  },
-  "updateSlow": {
-    "message": "De update duurt langer dan verwacht. Werk bij via de extensiepagina of start Chrome opnieuw.",
-    "description": "New-version notice in the settings"
-  },
-  "updateOpenPage": {
-    "message": "Extensiepagina openen",
+  "updateFailed": {
+    "message": "De update kon nu niet worden voltooid. Probeer het later opnieuw of start de browser opnieuw.",
     "description": "New-version notice in the settings"
   }
 }

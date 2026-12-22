@@ -61,7 +61,7 @@ Full walkthrough with code references on both sides: [docs/APP_LINKS.md](docs/AP
 | `service_worker.js` | Web phone window, click-to-call: hands `/dial` links to the desktop |
 | `js/oauth_clients.js` | OAuth client ids (generated, git-ignored; see `js/oauth_clients.example.js`) |
 | `js/config.js` | Account regions → web phone / API servers, OAuth client, user settings |
-| `js/version_check.js` | New-version notice and the Update button (service worker + popup) |
+| `js/version_check.js` | New-version notice: Chrome's downloaded update, installed on click |
 | `js/auth.js` | Sign-in with Hipcall (OAuth 2.1 + PKCE), tokens, authenticated API calls |
 | `js/crm.js` | Find, LinkedIn lookup, add company, custom fields, activities |
 | `js/phone.js` | Phone number detection and normalization per region (shared by content script and popup) |
@@ -86,14 +86,13 @@ Full walkthrough with code references on both sides: [docs/APP_LINKS.md](docs/AP
 
 ### New-version notice
 
-`HC_CONFIG.VERSION_CHECK_URL` (`js/config.js`) is the address of a JSON file with the version that is live in the Chrome Web Store: `{ "version": "2.4.0" }`. Empty (as now) = off: no request, no notice. The service worker reads it at most every 8 hours (`chrome.alarms`, cached in `chrome.storage.local`); errors, timeouts and invalid JSON are silent. When it is newer than the installed version, or Chrome already downloaded an update (`chrome.runtime.onUpdateAvailable`), *Settings* shows a notice with an **Update** button (reload / `requestUpdateCheck()` / fallback to `chrome://extensions/?id=…`).
+No remote file and no polling: when Chrome has downloaded a newer version from the Chrome Web Store (`chrome.runtime.onUpdateAvailable`), the service worker remembers it in `chrome.storage.local` (`updateReady`) and *Settings* show "A new version has been released. Click to update." A click runs `chrome.runtime.reload()`, which installs it. Nobody stays on the old version: a minute later (`chrome.alarms`) the update is installed by itself when no popup is open, otherwise retried every 5 minutes. `chrome.runtime.onInstalled` (install / update) clears the record.
 
-Local test (unpacked only), in the service worker console (`chrome://extensions` → *service worker*):
+Local test, in the DevTools console of the popup or the service worker:
 
 ```js
-hcVersionTest('9.9.9')                      // newer version → notice
-hcVersionTest('9.9.9', 'throttled')         // Update → fallback (also 'no_update', 'update_available', 'ready', 'error')
-hcVersionTest()                             // back to normal
+chrome.storage.local.set({ updateReady: { available: true, version: '9.9.9' } })   // show the notice
+chrome.storage.local.remove('updateReady')                                          // hide it again
 ```
 
 ## Release

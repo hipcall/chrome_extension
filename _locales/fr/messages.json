@@ -838,62 +838,12 @@
     "message": "Rechercher dans Hipcall",
     "description": ""
   },
-  "updateTitle": {
-    "message": "Nouvelle version disponible",
+  "updateNotice": {
+    "message": "Une nouvelle version est disponible. Cliquez pour mettre à jour.",
     "description": "New-version notice in the settings"
   },
-  "updateVersions": {
-    "message": "Installée : $CURRENT$ → Nouvelle : $NEW$",
-    "description": "New-version notice in the settings",
-    "placeholders": {
-      "current": {
-        "content": "$1",
-        "example": "2.3.0"
-      },
-      "new": {
-        "content": "$2",
-        "example": "2.4.0"
-      }
-    }
-  },
-  "updateButton": {
-    "message": "Mettre à jour",
-    "description": "New-version notice in the settings"
-  },
-  "updateWorking": {
-    "message": "Mise à jour…",
-    "description": "New-version notice in the settings"
-  },
-  "updateReadyText": {
-    "message": "La nouvelle version est téléchargée. Cliquez sur Mettre à jour pour l’installer.",
-    "description": "New-version notice in the settings"
-  },
-  "updateReloading": {
-    "message": "Redémarrage de l’extension avec la nouvelle version…",
-    "description": "New-version notice in the settings"
-  },
-  "updateDownloading": {
-    "message": "Téléchargement de la nouvelle version ; l’extension redémarrera ensuite d’elle-même.",
-    "description": "New-version notice in the settings"
-  },
-  "updateNoUpdate": {
-    "message": "La nouvelle version n’est pas encore disponible pour vous sur le Chrome Web Store. Réessayez dans quelques heures.",
-    "description": "New-version notice in the settings"
-  },
-  "updateThrottled": {
-    "message": "Chrome n’autorise pas de nouvelle vérification pour le moment. Mettez à jour depuis la page de l’extension ou redémarrez Chrome.",
-    "description": "New-version notice in the settings"
-  },
-  "updateError": {
-    "message": "La mise à jour n’a pas pu démarrer automatiquement. Mettez à jour depuis la page de l’extension ou redémarrez Chrome.",
-    "description": "New-version notice in the settings"
-  },
-  "updateSlow": {
-    "message": "La mise à jour prend plus de temps que prévu. Mettez à jour depuis la page de l’extension ou redémarrez Chrome.",
-    "description": "New-version notice in the settings"
-  },
-  "updateOpenPage": {
-    "message": "Ouvrir la page de l’extension",
+  "updateFailed": {
+    "message": "La mise à jour n’a pas pu être effectuée pour le moment. Réessayez plus tard ou redémarrez le navigateur.",
     "description": "New-version notice in the settings"
   }
 }

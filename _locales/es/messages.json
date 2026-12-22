@@ -838,62 +838,12 @@
     "message": "Buscar en Hipcall",
     "description": ""
   },
-  "updateTitle": {
-    "message": "Nueva versión disponible",
+  "updateNotice": {
+    "message": "Se ha publicado una nueva versión. Haz clic para actualizar.",
     "description": "New-version notice in the settings"
   },
-  "updateVersions": {
-    "message": "Tienes $CURRENT$ → Nueva: $NEW$",
-    "description": "New-version notice in the settings",
-    "placeholders": {
-      "current": {
-        "content": "$1",
-        "example": "2.3.0"
-      },
-      "new": {
-        "content": "$2",
-        "example": "2.4.0"
-      }
-    }
-  },
-  "updateButton": {
-    "message": "Actualizar",
-    "description": "New-version notice in the settings"
-  },
-  "updateWorking": {
-    "message": "Actualizando…",
-    "description": "New-version notice in the settings"
-  },
-  "updateReadyText": {
-    "message": "La nueva versión ya se descargó. Pulsa Actualizar para instalarla.",
-    "description": "New-version notice in the settings"
-  },
-  "updateReloading": {
-    "message": "Reiniciando la extensión con la nueva versión…",
-    "description": "New-version notice in the settings"
-  },
-  "updateDownloading": {
-    "message": "Descargando la nueva versión; la extensión se reiniciará sola al terminar.",
-    "description": "New-version notice in the settings"
-  },
-  "updateNoUpdate": {
-    "message": "La nueva versión aún no te ha llegado desde Chrome Web Store. Vuelve a intentarlo en unas horas.",
-    "description": "New-version notice in the settings"
-  },
-  "updateThrottled": {
-    "message": "Chrome no permite otra comprobación de actualizaciones ahora mismo. Actualiza desde la página de la extensión o reinicia Chrome.",
-    "description": "New-version notice in the settings"
-  },
-  "updateError": {
-    "message": "No se pudo iniciar la actualización automáticamente. Actualiza desde la página de la extensión o reinicia Chrome.",
-    "description": "New-version notice in the settings"
-  },
-  "updateSlow": {
-    "message": "La actualización tarda más de lo previsto. Actualiza desde la página de la extensión o reinicia Chrome.",
-    "description": "New-version notice in the settings"
-  },
-  "updateOpenPage": {
-    "message": "Abrir página de la extensión",
+  "updateFailed": {
+    "message": "No se pudo completar la actualización en este momento. Inténtalo más tarde o reinicia el navegador.",
     "description": "New-version notice in the settings"
   }
 }

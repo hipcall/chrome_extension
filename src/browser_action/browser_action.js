@@ -135,72 +135,22 @@ function showTab(name) {
 /* NEW VERSION — notice at the top of the settings (js/version_check.js) */
 /* ==================================================================== */
 
-let updateBusy = false;
-let updateTimer = null;
-
-async function initUpdateBox() {
-  $('updateBtn').addEventListener('click', runUpdate);
-  $('updatePageBtn').addEventListener('click', async () => {
-    await bg('versionOpenPage');
-    window.close();
+function initUpdateBox() {
+  $('updateBtn').addEventListener('click', () => {
+    $('updateErr').hidden = true;
+    // Installs the downloaded version; the extension restarts and this popup closes.
+    if (!HC_VERSION.apply()) $('updateErr').hidden = false;
   });
-  // The service worker may finish its (cached) check after the popup opened.
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && Object.keys(HC_VERSION.KEYS).some((k) => HC_VERSION.KEYS[k] in changes)) refreshUpdateBox();
+    if (area === 'local' && HC_VERSION.UPDATE_KEY in changes) refreshUpdateBox();
   });
   refreshUpdateBox();
 }
 
 async function refreshUpdateBox() {
-  const res = await bg('versionStatus');
-  renderUpdateBox(res.ok ? res.data : null);
-}
-
-/** Shown only when a newer version is live (or already downloaded). */
-function renderUpdateBox(st) {
-  const show = !!(st && st.latest);
+  const show = await HC_VERSION.pending();
   $('updateBox').hidden = !show;
   $('openSettings').classList.toggle('has-update', show);
-  if (!show) return;
-  $('updateText').textContent = t('updateVersions', [st.installed, st.latest]);
-  if (!updateBusy) {
-    $('updateBtn').disabled = false;
-    $('updateBtn').textContent = t('updateButton');
-  }
-  if (st.ready && !updateBusy) setUpdateNote(t('updateReadyText'), false);
-}
-
-function setUpdateNote(text, withPageButton) {
-  $('updateNote').hidden = !text;
-  $('updateNote').textContent = text || '';
-  $('updatePageBtn').hidden = !withPageButton;
-}
-
-async function runUpdate() {
-  if (updateBusy) return;
-  updateBusy = true;
-  $('updateBtn').disabled = true;
-  $('updateBtn').textContent = t('updateWorking');
-  setUpdateNote('', false);
-  const res = await bg('versionUpdate');
-  const r = res.ok && res.data ? res.data.result : 'error';
-  if (r === 'reloading' || r === 'downloading') {
-    // The extension restarts by itself (this popup closes). Fallback if it never comes.
-    setUpdateNote(t(r === 'reloading' ? 'updateReloading' : 'updateDownloading'), false);
-    clearTimeout(updateTimer);
-    updateTimer = setTimeout(() => finishUpdate(t('updateSlow'), true), 60000);
-    return;
-  }
-  if (r === 'no_update') finishUpdate(t('updateNoUpdate'), false);
-  else if (r === 'throttled') finishUpdate(t('updateThrottled'), true);
-  else finishUpdate(t('updateError'), true);
-}
-
-function finishUpdate(note, withPageButton) {
-  updateBusy = false;
-  $('updateBtn').disabled = false;
-  $('updateBtn').textContent = t('updateButton');
-  setUpdateNote(note, withPageButton);
 }
 
 /** Settings open as a sheet over the tabs (gear button), remembered too. */
