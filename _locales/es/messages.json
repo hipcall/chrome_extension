@@ -35,10 +35,6 @@
     "message": "Volver a escanear",
     "description": ""
   },
-  "scanContactPages": {
-    "message": "Escanear también las páginas de contacto / quiénes somos",
-    "description": ""
-  },
   "phones": {
     "message": "Teléfonos encontrados",
     "description": ""
@@ -85,10 +81,6 @@
   },
   "scanning": {
     "message": "Escaneando...",
-    "description": ""
-  },
-  "scanningContactPages": {
-    "message": "Escaneando páginas de contacto...",
     "description": ""
   },
   "nothingFound": {
@@ -819,5 +811,39 @@
   "regionLocked": {
     "message": "Cierra sesión primero para cambiar la región.",
     "description": ""
+  },
+  "versionLabel": {
+    "message": "Versión $VERSION$",
+    "description": "Version shown at the bottom of the settings",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "2.2.1"
+      }
+    }
+  },
+  "liAbout": {
+    "message": "Acerca de",
+    "description": ""
+  },
+  "liShowMore": {
+    "message": "Haz clic para ver todo",
+    "description": ""
+  },
+  "liNoCompanyAbout": {
+    "message": "La página de la empresa no tiene datos en «Acerca de».",
+    "description": ""
+  },
+  "liSearchInHipcall": {
+    "message": "Buscar en Hipcall",
+    "description": ""
+  },
+  "updateNotice": {
+    "message": "Se ha publicado una nueva versión. Haz clic para actualizar.",
+    "description": "New-version notice in the settings"
+  },
+  "updateFailed": {
+    "message": "No se pudo completar la actualización en este momento. Inténtalo más tarde o reinicia el navegador.",
+    "description": "New-version notice in the settings"
   }
 }

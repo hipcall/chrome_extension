@@ -35,10 +35,6 @@
     "message": "Tekrar tara",
     "description": ""
   },
-  "scanContactPages": {
-    "message": "İletişim / Hakkımızda sayfalarını da tara",
-    "description": ""
-  },
   "phones": {
     "message": "Bulunan telefonlar",
     "description": ""
@@ -85,10 +81,6 @@
   },
   "scanning": {
     "message": "Taranıyor...",
-    "description": ""
-  },
-  "scanningContactPages": {
-    "message": "İletişim sayfaları taranıyor...",
     "description": ""
   },
   "nothingFound": {
@@ -819,5 +811,39 @@
   "regionLocked": {
     "message": "Bölgeyi değiştirmek için önce çıkış yapın.",
     "description": ""
+  },
+  "versionLabel": {
+    "message": "Sürüm $VERSION$",
+    "description": "Version shown at the bottom of the settings",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "2.2.1"
+      }
+    }
+  },
+  "liAbout": {
+    "message": "Hakkında",
+    "description": ""
+  },
+  "liShowMore": {
+    "message": "Tamamını göstermek için tıklayın",
+    "description": ""
+  },
+  "liNoCompanyAbout": {
+    "message": "Şirket sayfasında \"Hakkında\" bilgisi bulunamadı.",
+    "description": ""
+  },
+  "liSearchInHipcall": {
+    "message": "Hipcall'da ara",
+    "description": ""
+  },
+  "updateNotice": {
+    "message": "Güncel versiyon yayına alındı. Güncellemek için tıklayın.",
+    "description": "New-version notice in the settings"
+  },
+  "updateFailed": {
+    "message": "Şu anda güncelleme tamamlanamadı. Lütfen daha sonra tekrar deneyin veya tarayıcıyı yeniden başlatın.",
+    "description": "New-version notice in the settings"
   }
 }

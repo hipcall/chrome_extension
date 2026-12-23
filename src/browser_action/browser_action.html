@@ -30,7 +30,6 @@
             <span data-i18n="rescan"></span>
           </button>
         </div>
-        <label class="opt" id="deepOpt"><input type="checkbox" id="deep"> <span data-i18n="scanContactPages"></span></label>
         <div id="status" role="status"></div>
 
         <!-- LinkedIn profile / company page: its own Discover view -->
@@ -101,6 +100,15 @@
       <h1 id="settingsTitle" data-i18n="tabSettings"></h1>
     </div>
     <div class="sheet-body settings">
+      <!-- New version downloaded by Chrome (js/version_check.js): click = install -->
+      <div class="update-wrap" id="updateBox" hidden>
+        <button class="update-box" id="updateBtn" type="button">
+          <span class="update-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg></span>
+          <span class="update-text" data-i18n="updateNotice"></span>
+        </button>
+        <p class="update-err" id="updateErr" role="alert" data-i18n="updateFailed" hidden></p>
+      </div>
+
       <!-- Account: who is signed in, and which Hipcall server (region) -->
       <section class="set-group">
         <h2 data-i18n="accountTitle"></h2>
@@ -178,6 +186,8 @@
           </details>
         </div>
       </section>
+
+      <p class="app-version" id="appVersion"></p>
     </div>
   </section>
 
@@ -256,6 +266,7 @@
   <script src="../../js/config.js"></script>
   <script src="../../js/i18n.js"></script>
   <script src="../../js/site_rules.js"></script>
+  <script src="../../js/version_check.js"></script>
   <script src="browser_action.js"></script>
 </body>
 </html>

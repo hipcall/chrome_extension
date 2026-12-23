@@ -35,10 +35,6 @@
     "message": "Scan again",
     "description": ""
   },
-  "scanContactPages": {
-    "message": "Also scan contact / about pages",
-    "description": ""
-  },
   "phones": {
     "message": "Phones found",
     "description": ""
@@ -85,10 +81,6 @@
   },
   "scanning": {
     "message": "Scanning...",
-    "description": ""
-  },
-  "scanningContactPages": {
-    "message": "Scanning contact pages...",
     "description": ""
   },
   "nothingFound": {
@@ -819,5 +811,39 @@
   "regionLocked": {
     "message": "Sign out first to change the region.",
     "description": ""
+  },
+  "versionLabel": {
+    "message": "Version $VERSION$",
+    "description": "Version shown at the bottom of the settings",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "2.2.1"
+      }
+    }
+  },
+  "liAbout": {
+    "message": "About",
+    "description": ""
+  },
+  "liShowMore": {
+    "message": "Click to show all",
+    "description": ""
+  },
+  "liNoCompanyAbout": {
+    "message": "No \"About\" details on the company page.",
+    "description": ""
+  },
+  "liSearchInHipcall": {
+    "message": "Search in Hipcall",
+    "description": ""
+  },
+  "updateNotice": {
+    "message": "A new version has been released. Click to update.",
+    "description": "New-version notice in the settings"
+  },
+  "updateFailed": {
+    "message": "The update could not be completed right now. Please try again later or restart your browser.",
+    "description": "New-version notice in the settings"
   }
 }

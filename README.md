@@ -10,7 +10,7 @@ One extension for every Hipcall account region — **Türkiye** (hipcall.com.tr)
 - **Local number formats per region** — besides international numbers (+/00), each account region detects its national format: Türkiye `0532 123 45 67`, UK `020 7946 0958`, US `(212) 555-0123` (`js/phone.js`). EU regions detect international numbers only.
 - **Works inside iframes** — call icons also appear in embedded frames (CRMs, panels); the site rules of the tab apply.
 - **Call icons** — phone numbers on web pages (links and plain text) get a Hipcall icon; one click calls the number. Per site you choose where icons appear: only selected pages (default: none; or turn on "Show icons on all sites") or all pages except excluded ones (`/blog/*` patterns supported).
-- **Discover** — the popup scans the current page as soon as it opens (header, footer, menus, hidden elements, `tel:`/`mailto:`/WhatsApp links, schema.org data, Cloudflare-protected e-mails) and optionally the site's contact/about pages. Call or copy any result.
+- **Discover** — the popup scans the current page as soon as it opens (header, footer, menus, hidden elements, `tel:`/`mailto:`/WhatsApp links, schema.org data, Cloudflare-protected e-mails) Only the open page is scanned. Call or copy any result.
 - **Account region** — Türkiye, EU, UK or US, like the Hipcall apps. Guessed from the browser language on install and changeable in *Settings*; the web phone server (hipcall.com.tr / hipcall.com) follows the region automatically.
 - **Language** — Automatic (browser language, English if it is not supported), Deutsch, English, Español, Français, Italiano, Nederlands or Türkçe, selectable in *Settings* (`_locales/<code>`, loaded by `js/i18n.js`).
 - **Auto-dial** — optionally press the call button automatically after the number is entered.
@@ -61,6 +61,7 @@ Full walkthrough with code references on both sides: [docs/APP_LINKS.md](docs/AP
 | `service_worker.js` | Web phone window, click-to-call: hands `/dial` links to the desktop |
 | `js/oauth_clients.js` | OAuth client ids (generated, git-ignored; see `js/oauth_clients.example.js`) |
 | `js/config.js` | Account regions → web phone / API servers, OAuth client, user settings |
+| `js/version_check.js` | New-version notice: Chrome's downloaded update, installed on click |
 | `js/auth.js` | Sign-in with Hipcall (OAuth 2.1 + PKCE), tokens, authenticated API calls |
 | `js/crm.js` | Find, LinkedIn lookup, add company, custom fields, activities |
 | `js/phone.js` | Phone number detection and normalization per region (shared by content script and popup) |
@@ -82,6 +83,17 @@ Full walkthrough with code references on both sides: [docs/APP_LINKS.md](docs/AP
    `fvm flutter run -d web-server --web-port=19823` (desktop repo, DEVELOPMENT.md). Web Store installs never show it.
 4. OAuth: sign-in uses `chrome.identity.launchWebAuthFlow`. The redirect address is `https://<extension-id>.chromiumapp.org/tr` (use.hipcall.com.tr) or `/global` (use.hipcall.com); it must be registered for the client. `manifest.json` carries the Web Store item's public `key`, so an unpacked build gets the same id (`loeoapeffpblcmdicchlekiajcbfmpnm`) and the registered addresses work while developing; `scripts/package.sh` removes `key` from the release ZIP. Remove the Web Store copy while testing — two extensions cannot share an id.
 5. `scripts/package.sh` checks the JSON files and builds `dist/hipcall-webphone-<version>.zip` (needs `jq`).
+
+### New-version notice
+
+No remote file and no polling: when Chrome has downloaded a newer version from the Chrome Web Store (`chrome.runtime.onUpdateAvailable`), the service worker remembers it in `chrome.storage.local` (`updateReady`) and *Settings* show "A new version has been released. Click to update." A click runs `chrome.runtime.reload()`, which installs it. Nobody stays on the old version: a minute later (`chrome.alarms`) the update is installed by itself when no popup is open, otherwise retried every 5 minutes. `chrome.runtime.onInstalled` (install / update) clears the record.
+
+Local test, in the DevTools console of the popup or the service worker:
+
+```js
+chrome.storage.local.set({ updateReady: { available: true, version: '9.9.9' } })   // show the notice
+chrome.storage.local.remove('updateReady')                                          // hide it again
+```
 
 ## Release
 

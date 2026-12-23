@@ -156,5 +156,6 @@ var HC_CONFIG = (() => {
     return /(^|\.)hipcall\.com(\.tr)?$/i.test(String(hostname || ''));
   }
 
+
   return { REGIONS, REGION_ORDER, SERVERS, OAUTH, ALL_PATTERNS, POPUP_WINDOW, IS_DEV, defaultRegion, getSettings, setSettings, region, isWebphoneUrl, isHipcallSite };
 })();

@@ -29,7 +29,19 @@ try {
 } catch (e) {
   console.warn('[Hipcall] js/oauth_clients.js missing: Hipcall sign-in is disabled.');
 }
-importScripts('js/config.js', 'js/i18n.js', 'js/phone.js', 'js/auth.js', 'js/crm.js');
+importScripts('js/config.js', 'js/i18n.js', 'js/phone.js', 'js/auth.js', 'js/crm.js', 'js/version_check.js');
+
+/* ------------------------------------------------------------------ */
+/* New version (js/version_check.js): Chrome's own update events only  */
+/* ------------------------------------------------------------------ */
+
+// Top level, so the event is not missed when the service worker wakes up for it.
+chrome.runtime.onUpdateAvailable.addListener((details) => { HC_VERSION.remember(details); });
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details.reason === 'install' || details.reason === 'update') HC_VERSION.clear();
+});
+// Installs a waiting update by itself once no popup is open (see js/version_check.js).
+if (chrome.alarms) chrome.alarms.onAlarm.addListener((alarm) => { HC_VERSION.onAlarm(alarm); });
 
 const t = (key, subs) => HC_I18N.t(key, subs);
 const log = (...a) => console.log('[Hipcall]', ...a);
